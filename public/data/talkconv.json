@@ -1,0 +1,3829 @@
+{
+ "conversations": [
+  {
+   "id": "conv-u01",
+   "unit": 1,
+   "place": "في الجامعة — أول يوم",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Hello. Good morning.",
+     "ar": "أهلاً. صباح الخير."
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "Hey! Good morning. How are you?",
+     "ar": "يا هلا! صباح الخير. إزيك؟",
+     "bank": "u1-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "I'm fine, thank you. And you?",
+     "ar": "أنا بخير، شكراً. وإنت؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "I'm OK, thanks. How are you doing?",
+     "ar": "أنا كويس، شكراً. عامل إيه؟",
+     "bank": "u1-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "My name is Sara. What is your name?",
+     "ar": "اسمي سارة. اسمك إيه؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "Hi, Sara. I am Omar. Nice to meet you.",
+     "ar": "هاي سارة. أنا عمر. تشرفت بمعرفتك.",
+     "bank": "u1-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Nice to meet you too. Nice to see you here.",
+     "ar": "أنا كمان تشرفت. سعيد إني شفتك هنا."
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Nice to see you. Is this your first day?",
+     "ar": "سعيد برؤيتك. ده أول يوم ليك؟",
+     "bank": "u1-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Good afternoon. What is your first name? I know your last name only.",
+     "ar": "مساء الخير. اسمك الأول إيه؟ أنا عارف اسم عيلتك بس."
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "My first name is Omar, and my surname is Ali.",
+     "ar": "اسمي الأول عمر، ولقبي علي.",
+     "bank": "u1-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Good evening. Sorry, I go now. See you later.",
+     "ar": "مساء الخير. آسف، أنا ماشي دلوقتي. أشوفك بعدين."
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "Goodbye, bye. Good night. See you tomorrow.",
+     "ar": "مع السلامة، باي. تصبح على خير. أشوفك بكرة.",
+     "bank": "u1-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u02",
+   "unit": 2,
+   "place": "في الجامعة — تعارف",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Excuse me. Are you Miss Sara?",
+     "ar": "لو سمحت. إنت الآنسة سارة؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "Yes, I am Sara. And you are Mr Omar, yes?",
+     "ar": "أيوه، أنا سارة. وإنت الأستاذ عمر، صح؟",
+     "bank": "u2-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "No, madam, I am not Mr Omar. I am his friend.",
+     "ar": "لأ يا سيدة، أنا مش الأستاذ عمر. أنا صاحبه."
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "OK. Are you from Egypt?",
+     "ar": "تمام. إنت من مصر؟",
+     "bank": "u2-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Yes, of course. My nationality is Egyptian, and my country is Egypt.",
+     "ar": "أيوه، طبعاً. جنسيتي مصرية، وبلدي مصر."
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "What language do you speak?",
+     "ar": "بتتكلم أنهي لغة؟",
+     "bank": "u2-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "I speak Arabic, and I talk in English with my friend.",
+     "ar": "بتكلم عربي، وبتكلم إنجليزي مع صاحبي."
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Sure. Can you introduce me to him?",
+     "ar": "أكيد. تقدر تعرفني عليه؟",
+     "bank": "u2-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Maybe later. His age is twenty. How old are you?",
+     "ar": "يمكن بعدين. عمره عشرين سنة. عندك كام سنة؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "I am twenty-one. My birthday is in May.",
+     "ar": "عندي واحد وعشرين. عيد ميلادي في مايو.",
+     "bank": "u2-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "My address is 12 Al-Nour Street, and this is my phone number. We can have a conversation in English.",
+     "ar": "عنواني ١٢ شارع النور، وده رقم تليفوني. نقدر نعمل محادثة بالإنجليزي."
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "Thank you. Nice to meet you too. My teacher is Mrs Ali, and Ms Mona is her friend.",
+     "ar": "شكراً. وأنا كمان تشرفت بمعرفتك. مدرستي المدام علي، والآنسة منى صاحبتها.",
+     "bank": "u2-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u03",
+   "unit": 3,
+   "place": "في الفصل — مش فاهم كلمة",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Do you understand this sentence?",
+     "ar": "فاهم الجملة دي؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "No, I don't understand. What does it mean?",
+     "ar": "لأ، مش فاهم. معناها إيه؟",
+     "bank": "u3-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "I don't know. Ask the teacher, and she can tell you.",
+     "ar": "مش عارف. اسأل المدرسة، وهي تقدر تحكيلك."
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Can you repeat that, please?",
+     "ar": "ممكن تعيد تاني لو سمحت؟",
+     "bank": "u3-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Yeah. The word is \"surname\". How do you spell it?",
+     "ar": "أيوه. الكلمة هي \"surname\". بتتكتب إزاي؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "S-U-R-N-A-M-E. Oh, I understand now.",
+     "ar": "إس-يو-آر-إن-إيه-إم-إي. آه، فهمت دلوقتي.",
+     "bank": "u3-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Can you say an example in a sentence?",
+     "ar": "تقدر تقول مثال في جملة؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes: \"My surname is Ali.\" Do you understand the meaning?",
+     "ar": "أيوه: \"لقبي علي\". فاهم المعنى؟",
+     "bank": "u3-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Yes. Thank you for your help.",
+     "ar": "أيوه. شكراً على مساعدتك."
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "No problem. Answer one question, please.",
+     "ar": "مفيش مشكلة. جاوب على سؤال واحد لو سمحت.",
+     "bank": "u3-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "What else? Say the word again. Happy birthday! Congratulations on your test too.",
+     "ar": "إيه تاني؟ قول الكلمة تاني. عيد ميلاد سعيد! ومبروك على اختبارك كمان."
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "Thank you, dear Sara. Good luck, and have a nice day.",
+     "ar": "شكراً يا عزيزتي سارة. حظ سعيد، ويوم سعيد.",
+     "bank": "u3-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u04",
+   "unit": 4,
+   "place": "في الفصل — الأرقام",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Count from one to ten, please.",
+     "ar": "اعد من واحد لعشرة لو سمحت."
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "One, two, three, four, five, six, seven, eight, nine, ten.",
+     "ar": "واحد، اتنين، تلاتة، أربعة، خمسة، ستة، سبعة، تمانية، تسعة، عشرة.",
+     "bank": "u4-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "And from eleven?",
+     "ar": "ومن حداشر؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.",
+     "ar": "حداشر، اتناشر، تلاتاشر، أربعتاشر، خمستاشر، ستاشر، سبعتاشر، تمانتاشر، تسعتاشر، عشرين.",
+     "bank": "u4-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "What is twenty plus one?",
+     "ar": "عشرين زائد واحد؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "Twenty-one.",
+     "ar": "واحد وعشرين.",
+     "bank": "u4-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "And from thirty to eighty?",
+     "ar": "ومن تلاتين لتمانين؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Thirty, forty, fifty, sixty, seventy, eighty.",
+     "ar": "تلاتين، أربعين، خمسين، ستين، سبعين، تمانين.",
+     "bank": "u4-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "What is a hundred plus a hundred?",
+     "ar": "مية زائد مية؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "Two hundred. And a thousand is ten hundred.",
+     "ar": "ميتين. والألف عشرة مية.",
+     "bank": "u4-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "And a million?",
+     "ar": "والمليون؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "A million is very big, and this number is a hundred and one, not zero.",
+     "ar": "المليون كبير أوي، والرقم ده مية وواحد، مش صفر.",
+     "bank": "u4-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u05",
+   "unit": 5,
+   "place": "في المحل — السعر والدفع",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Hello. How much is this book? Is it cheap?",
+     "ar": "أهلاً. الكتاب ده بكام؟ رخيص؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "It is ten pounds. The price is on the book, and a million people read it.",
+     "ar": "بعشرة جنيه. السعر مكتوب على الكتاب، ومليون واحد بيقراه.",
+     "bank": "u5-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "And how much is it for the big dictionary?",
+     "ar": "والقاموس الكبير ده بكام؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Ninety pounds. The cost is the same in every shop.",
+     "ar": "بتسعين جنيه. والتكلفة هي هي في كل محل.",
+     "bank": "u5-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Ninety pounds? That is too expensive for me.",
+     "ar": "تسعين جنيه؟ ده غالي أوي عليا."
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "It is expensive, but one hundred minus ninety is ten, so you have ten pounds change.",
+     "ar": "غالي، بس مية ناقص تسعين عشرة، ففاضل معاك عشرة جنيه فكة.",
+     "bank": "u5-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "I have a note of fifty pounds. Fifty plus twenty is seventy.",
+     "ar": "معايا ورقة خمسين جنيه. خمسين زائد عشرين سبعين."
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Seventy pounds is good. Do you pay by card?",
+     "ar": "سبعين جنيه تمام. بتدفع بالكارت؟",
+     "bank": "u5-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "I do not have any money on my card today. I pay in cash.",
+     "ar": "معايايش فلوس على الكارت النهاردة. بدفع كاش."
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "Then go to the bank next to the shop, and take this small book for free.",
+     "ar": "يبقى روح البنك اللي جنب المحل، وخد الكتاب الصغير ده مجاناً.",
+     "bank": "u5-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "My father spends a thousand pounds on books. Is he rich?",
+     "ar": "أبويا بيصرف ألف جنيه على الكتب. هو غني؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "He is not rich, and my uncle is poor. He spends one dollar and fifty cents, or one euro.",
+     "ar": "هو مش غني، وعمي فقير. بيصرف دولار وخمسين سنت، أو يورو.",
+     "bank": "u5-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u06",
+   "unit": 6,
+   "place": "في الجامعة — الجدول والتواريخ",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "What day is it today? Monday?",
+     "ar": "النهاردة يوم إيه؟ الاتنين؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "No, today is Tuesday. Monday was yesterday, and Wednesday is tomorrow.",
+     "ar": "لأ، النهاردة التلات. الاتنين كان امبارح، والأربع بكرة.",
+     "bank": "u6-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "And the other days? Thursday, Friday, Saturday and Sunday?",
+     "ar": "وباقي الأيام؟ الخميس والجمعة والسبت والحد؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Yes. Friday is the weekend here, and Sunday is the first day of the week.",
+     "ar": "أيوه. الجمعة الويك إند هنا، والحد أول يوم في الأسبوع.",
+     "bank": "u6-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "When is your birthday? Is it on the twentieth of August?",
+     "ar": "عيد ميلادك إمتى؟ يوم عشرين أغسطس؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "Yes, on the thirtieth of August. My sister's birthday is on the twenty-first of January.",
+     "ar": "أيوه، يوم تلاتين أغسطس. وعيد ميلاد أختي يوم واحد وعشرين يناير.",
+     "bank": "u6-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "What month is it now? Is today the twentieth of December?",
+     "ar": "إحنا في شهر إيه دلوقتي؟ النهاردة عشرين ديسمبر؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes, it is December. January, February, March, April, May, June, July, August, September, October and November are the other months.",
+     "ar": "أيوه، إحنا في ديسمبر. يناير وفبراير ومارس وأبريل ومايو ويونيو ويوليو وأغسطس وسبتمبر وأكتوبر ونوفمبر هما الشهور التانية.",
+     "bank": "u6-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Which month is the second? February or March?",
+     "ar": "أنهي شهر هو التاني؟ فبراير ولا مارس؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "February is the second, March is the third, April is the fourth, May is the fifth, June is the sixth and July is the seventh.",
+     "ar": "فبراير التاني، ومارس التالت، وأبريل الرابع، ومايو الخامس، ويونيو السادس، ويوليو السابع.",
+     "bank": "u6-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Say the eighth, the ninth, the tenth, the eleventh and the twelfth month.",
+     "ar": "قول الشهر التامن والتاسع والعاشر والحادي عشر والتاني عشر."
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "August, September, October, November and December. The hundredth day of the year is in April.",
+     "ar": "أغسطس وسبتمبر وأكتوبر ونوفمبر وديسمبر. واليوم المية في السنة في أبريل.",
+     "bank": "u6-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u07",
+   "unit": 7,
+   "place": "في الشارع — الوقت",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Excuse me, what time is it?",
+     "ar": "لو سمحت، الساعة كام؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "It is five o'clock. We are late.",
+     "ar": "الساعة خمسة. إحنا متأخرين.",
+     "bank": "u7-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Are you late every day, in the morning and the afternoon?",
+     "ar": "بتتأخر كل يوم، الصبح وبعد الضهر؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "No, I am never late. I am usually early.",
+     "ar": "لأ، عمري ما بتأخر. عادةً بكون بدري.",
+     "bank": "u7-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "How many minutes in an hour?",
+     "ar": "الساعة فيها كام دقيقة؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "Sixty minutes in an hour, and sixty seconds in a minute.",
+     "ar": "الستين دقيقة في الساعة، وستين ثانية في الدقيقة.",
+     "bank": "u7-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "What do you do in the evening?",
+     "ar": "بتعمل إيه في المسا؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Sometimes I study, and often I sleep early at night.",
+     "ar": "ساعات بذاكر، وكثير بنام بدري بالليل.",
+     "bank": "u7-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Yesterday was a long day, and today is long too. And tomorrow?",
+     "ar": "امبارح كان يوم طويل، والنهاردة طويل كمان. وبكرة؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "Tomorrow is Friday. The week is short, but the year is long, and then the month is over soon.",
+     "ar": "بكرة الجمعة. الأسبوع قصير، بس السنة طويلة، وبعدين الشهر يخلص قريب.",
+     "bank": "u7-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "It is six o'clock now. Do you sleep soon?",
+     "ar": "الساعة ستة دلوقتي. هتنام قريب؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "Yes, tonight I sleep early. I always sleep at night.",
+     "ar": "أيوه، الليلة بنام بدري. دايماً بنام بالليل.",
+     "bank": "u7-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u08",
+   "unit": 8,
+   "place": "في المحطة — ميعاد القطر",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "What time is it now?",
+     "ar": "الساعة كام دلوقتي؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "It's five o'clock in the morning.",
+     "ar": "الساعة خمسة الصبح.",
+     "bank": "u8-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "The train is at half past five, so we have half an hour before it.",
+     "ar": "القطر خمسة ونص، يعني فاضل نص ساعة قبله."
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "And the next train is at quarter to six, not quarter past five.",
+     "ar": "والقطر اللي بعده ستة إلا ربع، مش خمسة وربع.",
+     "bank": "u8-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "What is the date today? Is it a weekday or the weekend?",
+     "ar": "النهاردة تاريخ كام؟ يوم في الأسبوع ولا ويك إند؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "It is the first of May. Look at the calendar.",
+     "ar": "أول مايو. بص على التقويم.",
+     "bank": "u8-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "When was your last trip?",
+     "ar": "آخر رحلة ليك كانت إمتى؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Two months ago, in the summer. I travel in spring and autumn, and in the winter I stay at home.",
+     "ar": "من شهرين، في الصيف. بسافر في الربيع والخريف، وفي الشتا بقعد في البيت.",
+     "bank": "u8-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "We leave in a moment. Do you stay here until the train comes?",
+     "ar": "هنمشي بعد لحظة. هتقعد هنا لحد ما القطر يجي؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "Yes, I have time during the trip, so I read a book.",
+     "ar": "أيوه، عندي وقت خلال الرحلة، فبقرأ كتاب.",
+     "bank": "u8-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "In the past, I went by bus. In the future, I want a ticket for the plane.",
+     "ar": "زمان كنت بروح بالأتوبيس. وفي المستقبل عايز تذكرة طيارة."
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "After the trip, come to my house. The train is here now.",
+     "ar": "بعد الرحلة تعالا بيتي. القطر وصل دلوقتي.",
+     "bank": "u8-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u09",
+   "unit": 9,
+   "place": "الروتين اليومي",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "What is your routine every day?",
+     "ar": "روتينك كل يوم إيه؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "I get up at six o'clock, and at night I sleep early.",
+     "ar": "بصحى الساعة ستة، وبالليل بنام بدري.",
+     "bank": "u9-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Do you work on Monday, and when do you eat?",
+     "ar": "بتشتغل يوم الاتنين، وبتاكل إمتى؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Yes, I work on Monday, and I eat three times a day: in the morning, at noon and at night.",
+     "ar": "أيوه، بشتغل الاتنين، وباكل تلات مرات في اليوم: الصبح، والضهر، وبالليل.",
+     "bank": "u9-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Do you ever study English? Once a week?",
+     "ar": "بتذاكر إنجليزي أبداً؟ مرة في الأسبوع؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "Yes, once a week with my friend, and twice a week alone.",
+     "ar": "أيوه، مرة في الأسبوع مع صاحبي، ومرتين في الأسبوع لوحدي.",
+     "bank": "u9-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "How long do you study? For two hours?",
+     "ar": "بتذاكر قد إيه؟ لمدة ساعتين؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "For two hours, from eight o'clock until midnight sometimes.",
+     "ar": "لمدة ساعتين، من تمانية لحد نص الليل ساعات.",
+     "bank": "u9-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "These days you work quickly. Are you busy at the moment?",
+     "ar": "الأيام دي بتشتغل بسرعة. مشغول في الوقت الحالي؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "Yes, at the moment I have a final test in December, so I probably study more.",
+     "ar": "أيوه، في الوقت الحالي عندي امتحان أخير في ديسمبر، فغالباً بذاكر أكتر.",
+     "bank": "u9-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Last week you were on vacation, and next week is the beginning of December.",
+     "ar": "الأسبوع اللي فات كنت في أجازة، والأسبوع الجاي بداية ديسمبر."
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "Yes. This morning I went to the doctor, and later I even worked for a short period.",
+     "ar": "أيوه. الصبح النهاردة رحت للدكتور، وبعدين حتى اشتغلت فترة قصيرة.",
+     "bank": "u9-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u10",
+   "unit": 10,
+   "place": "تعريف بالعيلة — صورة",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Who is this man in the photo?",
+     "ar": "مين الراجل ده في الصورة؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "He is my father. My family is in this photo.",
+     "ar": "ده أبويا. عيلتي كلها في الصورة دي.",
+     "bank": "u10-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "And the woman next to him?",
+     "ar": "والست اللي جنبه؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "She is my mother. I call her mum, and I call him dad.",
+     "ar": "دي أمي. بناديها ماما، وبناديه بابا.",
+     "bank": "u10-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Is this your brother?",
+     "ar": "ده أخوك؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "Yes, this is my brother, and this is my sister.",
+     "ar": "أيوه، ده أخويا، ودي أختي.",
+     "bank": "u10-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Do you have children?",
+     "ar": "عندك أطفال؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "I have one son and one daughter. The baby is my daughter, and she is a child. I am a happy parent.",
+     "ar": "عندي ابن وبنت. البيبي دي بنتي وهي طفلة، وأنا أب مبسوط.",
+     "bank": "u10-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Who are the old man and the old woman?",
+     "ar": "مين الراجل الكبير والست الكبيرة؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "My grandfather and my grandmother. I say grandpa and grandma to them.",
+     "ar": "جدي وجدتي. بناديهم جدي وجدتي.",
+     "bank": "u10-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Are your parents here? Is your uncle here too?",
+     "ar": "والديك هنا؟ عمك هنا كمان؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "My parents are here. My grandparents are in the garden with their grandson and granddaughter, and my uncle is not here.",
+     "ar": "أبوي وأمي هنا. جدي وجدتي في الجنينة مع حفيدهم وحفيدتهم، وعمي مش هنا.",
+     "bank": "u10-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u11",
+   "unit": 11,
+   "place": "كلام عن الأقارب",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Tell me about your aunt.",
+     "ar": "احكيلي عن عمتك."
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "My aunt is married, and her husband is a doctor.",
+     "ar": "عمتي متجوزة، وجوزها دكتور.",
+     "bank": "u11-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Is she your mother's sister?",
+     "ar": "هي أخت أمك؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Yes, and she is the wife of my uncle. Her son is my cousin.",
+     "ar": "أيوه، وهي مرات عمي. وابنها ابن خالتي.",
+     "bank": "u11-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Who is the woman at the door?",
+     "ar": "مين الست اللي على الباب؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "She is my neighbour, and the man next to her is her husband.",
+     "ar": "دي جارتنا، والراجل اللي جنبها جوزها.",
+     "bank": "u11-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Are the men and women of your family here? Is your cousin the groom?",
+     "ar": "رجالة عيلتك وستاتها هنا؟ ابن خالتك هو العريس؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes, my cousin is the groom, and all the people are here.",
+     "ar": "أيوه، ابن خالتي هو العريس، وكل الناس هنا.",
+     "bank": "u11-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Is that boy your nephew?",
+     "ar": "الولد ده ابن أخوك؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "Yes, and the girl next to him is my niece. The boy is a teenager, and the girl is a child.",
+     "ar": "أيوه، والبنت اللي جنبه بنت أخويا. الولد مراهق، والبنت طفلة.",
+     "bank": "u11-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Do you like your family?",
+     "ar": "بتحب عيلتك؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "I love my family. Every person here is kind, and the adults are very good to us.",
+     "ar": "أنا بحب عيلتي. كل شخص هنا طيب، والكبار طيبين معانا أوي.",
+     "bank": "u11-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u12",
+   "unit": 12,
+   "place": "في البيت — صور العيلة",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Who is this man?",
+     "ar": "مين الراجل ده؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "He is my father, and she is my mother.",
+     "ar": "هو أبويا، وهي أمي.",
+     "bank": "u12-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "And these children? Are they your brothers?",
+     "ar": "والأطفال دول؟ دول إخواتك؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Yes, they are my brothers, and those two girls are my sisters. Their names are Sara and Mona.",
+     "ar": "أيوه، دول إخواتي، والبنتين دول أخواتي. أسماؤهم سارة ومنى.",
+     "bank": "u12-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "What is your name? Where are you from?",
+     "ar": "اسمك إيه؟ إنت منين؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "I am Omar. We are from Egypt, and this is our house.",
+     "ar": "أنا عمر. إحنا من مصر، وده بيتنا.",
+     "bank": "u12-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "When do you visit them, and which room is your room?",
+     "ar": "بتزورهم إمتى، وأنهي أوضة أوضتك؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "I visit them on Friday, and my room is next to the kitchen.",
+     "ar": "بزورهم يوم الجمعة، وأوضتي جنب المطبخ.",
+     "bank": "u12-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "How do you know my sister? Do you talk to her every day?",
+     "ar": "تعرف أختي إزاي؟ بتتكلم معاها كل يوم؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "Yes, I talk to her and to him, and they know me well.",
+     "ar": "أيوه، بتكلم معاها ومعاه، وهما يعرفوني كويس.",
+     "bank": "u12-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Is that your brother? Why does he work with us?",
+     "ar": "ده أخوك؟ ليه بيشتغل معانا؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "No, that is his friend. It is his car, and its door is open.",
+     "ar": "لأ، ده صاحبه. دي عربيته، وبابها مفتوح.",
+     "bank": "u12-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u13",
+   "unit": 13,
+   "place": "الكمية والعدد",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "How many brothers do you have? How old are they?",
+     "ar": "عندك كام أخ؟ عندهم كام سنة؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "Two brothers. Each one is older than me, and the older one is thirty.",
+     "ar": "اتنين. كل واحد أكبر مني، والكبير عنده تلاتين.",
+     "bank": "u13-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "How much is this book? How long is your class?",
+     "ar": "الكتاب ده بكام؟ الحصة قد إيه؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "The book is ten pounds, and the class is two hours. Both are good.",
+     "ar": "الكتاب بعشرة جنيه، والحصة ساعتين. الاتنين كويسين.",
+     "bank": "u13-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Is there a park near here? Are there any shops?",
+     "ar": "فيه جنينة قريبة من هنا؟ فيه محلات؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "There is a park, and there are two shops. Somebody says an old woman lives near the park.",
+     "ar": "فيه جنينة، وفيه محلين. وحد بيقول إن ست كبيرة ساكنة قريب من الجنينة.",
+     "bank": "u13-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Is anyone at home? Is everybody there?",
+     "ar": "فيه حد في البيت؟ كل الناس هناك؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Nobody is at home. No one is there, and everyone is out.",
+     "ar": "محدش في البيت. ولا حد هناك، وكل الناس بره.",
+     "bank": "u13-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Do you have something for me? Does someone know anything about the test?",
+     "ar": "عندك حاجة ليا؟ فيه حد يعرف أي حاجة عن الاختبار؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "I have nothing for you, and I know nothing about it.",
+     "ar": "معايا ولا حاجة ليك، ومعرفش عنه ولا حاجة.",
+     "bank": "u13-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "How often do you study? Do you know everything?",
+     "ar": "بتذاكر كل قد إيه؟ تعرف كل حاجة؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "Every day. I know most of the book, and I want more. Do it yourself, as I do!",
+     "ar": "كل يوم. عارف معظم الكتاب، وعايز أكتر. اعملها بنفسك زي ما بعمل!",
+     "bank": "u13-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u14",
+   "unit": 14,
+   "place": "طلبات بسيطة — على المكتب",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "What do you want? Do you need a pen?",
+     "ar": "عايز إيه؟ محتاج قلم؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "I want to see my friend and give him a book. I need a pen too.",
+     "ar": "عايز أشوف صاحبي وأديله كتاب. ومحتاج قلم كمان.",
+     "bank": "u14-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "I have two pens. Do you take one?",
+     "ar": "معايا قلمين. تاخد واحد؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Yes, I take one. Thank you.",
+     "ar": "أيوه، هاخد واحد. شكراً.",
+     "bank": "u14-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Where do you put the book? Do you keep it here?",
+     "ar": "بتحط الكتاب فين؟ بتحتفظ بيه هنا؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "I put it on the table and I stay here. I sit on this chair.",
+     "ar": "بحطه على الطاولة وبفضل هنا. بقعد على الكرسي ده.",
+     "bank": "u14-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Can you make tea? Do you stop work at six?",
+     "ar": "تعرف تعمل شاي؟ بتوقف شغل الساعة ستة؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes, I make tea every day, and I stop work at six. I get the small cup and I use it.",
+     "ar": "أيوه، بعمل شاي كل يوم، وبوقف شغل الساعة ستة. بجيب الكوباية الصغيرة وبستخدمها.",
+     "bank": "u14-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Do you hear me? Do you think it is late?",
+     "ar": "بتسمعني؟ تفتكر إنه متأخر؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "I hear you, and I think it can be late. Be careful!",
+     "ar": "سامعك، وافتكر إنه ممكن يتأخر. خد بالك!",
+     "bank": "u14-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Look at this photo. Do you know this man? Can you bring it and find your friend?",
+     "ar": "بص على الصورة دي. تعرف الراجل ده؟ تقدر تجيبها وتلاقي صاحبك؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "I try. He stands near the door, and I show you the photo. I do not see him.",
+     "ar": "بحاول. هو واقف جنب الباب، وبوريك الصورة. بس مش شايفه.",
+     "bank": "u14-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u15",
+   "unit": 15,
+   "place": "زيارة الجدة",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Do you get up early? Do you visit your grandmother?",
+     "ar": "بتصحى بدري؟ بتزور جدتك؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "I get up at six and I visit my grandmother every day.",
+     "ar": "بصحى الساعة ستة وبزور جدتي كل يوم.",
+     "bank": "u15-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Can you carry this bag for her? Can you pick up the paper?",
+     "ar": "تقدر تشيل الشنطة دي ليها؟ تقدر تشيل الورق من الأرض؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Yes, I carry the bag and I fill the glass with water.",
+     "ar": "أيوه، بشيل الشنطة وبملا الكوباية مياه.",
+     "bank": "u15-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Do you climb the tree in her garden, or do you follow her to the market?",
+     "ar": "بتطلع الشجرة في جنينتها، ولا بتمشي وراها للسوق؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "I follow her, and I do not climb the tree. I sit and listen to her.",
+     "ar": "بمشي وراها، ومش بطلع الشجرة. بقعد وأسمعها.",
+     "bank": "u15-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Does she teach you English? Can you spell your name?",
+     "ar": "هي بتدرسك إنجليزي؟ تقدر تتهجى اسمك؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes: O-M-A-R. She teaches me, and I choose a book about a bird. We cut paper, build a small house, and the bird can fly.",
+     "ar": "أيوه: أو-إم-إيه-آر. بتدرسني، وبختار كتاب عن طير. وبنقطع ورق ونبني بيت صغير، والطير يقدر يطير.",
+     "bank": "u15-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Does the bird fall? Do you laugh at the story?",
+     "ar": "الطير بيقع؟ بتضحك على القصة؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "The bird falls, but it does not die. I believe the story, and I laugh.",
+     "ar": "الطير بيقع، بس مش بيموت. بصدق القصة، وبضحك.",
+     "bank": "u15-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Do you hope to visit her again? Do you decide now? Do you join her in the garden?",
+     "ar": "بتأمل تزورها تاني؟ هتقرر دلوقتي؟ بتنضم ليها في الجنينة؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "Yes, I thank her and I return home at six. I want to become a teacher like her.",
+     "ar": "أيوه، بشكرها وبرجع البيت الساعة ستة. عايز أبقى مدرس زيها.",
+     "bank": "u15-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u16",
+   "unit": 16,
+   "place": "استئذان والتزام",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Can you help me with the table?",
+     "ar": "تقدر تساعدني في الطاولة؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "I could help you, but I cannot stay long.",
+     "ar": "كنت أقدر أساعدك، بس مش أقدر أقعد كتير.",
+     "bank": "u16-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Will you come at six? Please listen carefully.",
+     "ar": "هتيجي الساعة ستة؟ اسمع بتركيز لو سمحت."
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Yes, I will come, and I will wait for you.",
+     "ar": "أيوه، هاجي، وهستناك.",
+     "bank": "u16-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Must I wake up early and prepare the food?",
+     "ar": "لازم أصحى بدري وأجهز الأكل؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "You must wake up at six, and you should prepare the food and add salt.",
+     "ar": "لازم تصحى الساعة ستة، ويفضل تجهز الأكل وتضيف ملح.",
+     "bank": "u16-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Would you let me use your car? I have to ask for it.",
+     "ar": "تسمحلي أستخدم عربيتك؟ لازم أطلبها."
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "I would, but you have to ask my father first.",
+     "ar": "كنت هسمح، بس لازم تسأل أبويا الأول.",
+     "bank": "u16-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Where were you born? Can you create a new plan?",
+     "ar": "اتولدت فين؟ تقدر تعمل خطة جديدة؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "I was born in Cairo, and I can create a new plan. The city grows fast.",
+     "ar": "اتولدت في القاهرة، وأقدر أعمل خطة جديدة. المدينة بتكبر بسرعة.",
+     "bank": "u16-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "What will happen? Do not lie to me. Do you include the chairs?",
+     "ar": "هيحصل إيه؟ متكذبش عليا. هتشمل الكراسي؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "I imagine it, I include the chairs, and I agree with you. We share the work.",
+     "ar": "أنا متخيلها، وهشمل الكراسي، وأوافقك. وهنقسم الشغل.",
+     "bank": "u16-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u17",
+   "unit": 17,
+   "place": "وصف البيت",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Where is your house?",
+     "ar": "بيتك فين؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "My flat is in a big house, and this is my home.",
+     "ar": "شقتي في بيت كبير، وده بيتي.",
+     "bank": "u17-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Is your bedroom upstairs? Is there a balcony?",
+     "ar": "أوضة نومك فوق؟ فيه بلكونة؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Yes, the bedroom is upstairs, and the balcony is next to it. The kitchen is downstairs.",
+     "ar": "أيوه، أوضة النوم فوق، والبلكونة جنبها. والمطبخ تحت.",
+     "bank": "u17-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "What is in the living room? Is there a garden?",
+     "ar": "إيه في أوضة القعدة؟ فيه جنينة؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "A sofa, a table, a chair and a clock on the wall. The garden is outside the door.",
+     "ar": "كنبة وطاولة وكرسي وساعة على الحيطة. والجنينة بره الباب.",
+     "bank": "u17-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "And the dining room? Is there a desk in the room?",
+     "ar": "وأوضة السفرة؟ فيه مكتب في الأوضة؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "The dining room has a table and a picture. The desk is in my room, next to the window.",
+     "ar": "أوضة السفرة فيها طاولة وصورة. والمكتب في أوضتي، جنب الشباك.",
+     "bank": "u17-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Where is the bathroom? Is the bed in the bedroom?",
+     "ar": "الحمام فين؟ السرير في أوضة النوم؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "The bathroom is next to the bedroom and it has a shower. The bed is there, and the wardrobe and the drawer are next to it.",
+     "ar": "الحمام جنب أوضة النوم وفيه دش. والسرير هناك، والدوالب والدرج جنبه.",
+     "bank": "u17-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Is this your apartment? Where is the key?",
+     "ar": "دي شقتك؟ المفتاح فين؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "This is my apartment, and the key is on the table. The kitchen has a light, a microwave and a washing machine, and the floor is clean.",
+     "ar": "دي شقتي، والمفتاح على الطاولة. المطبخ فيه نور وميكروويف وغسالة، والأرضية نضيفة.",
+     "bank": "u17-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u18",
+   "unit": 18,
+   "place": "تنظيف وترتيب البيت",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Where do you live? Do you own your flat?",
+     "ar": "بتسكن فين؟ الشقة ملكك؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "I do not own it. I rent a flat with a flatmate, and I am at home in it.",
+     "ar": "مش ملكي. بآجر شقة مع شريك، وأنا في بيتي فيها.",
+     "bank": "u18-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Is your room clean or dirty? Do you open the window?",
+     "ar": "أوضتك نضيفة ولا وسخة؟ بتفتح الشباك؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "It is clean, and I do the housework. I open the window and close the door.",
+     "ar": "نضيفة، وبعمل شغل البيت. بفتح الشباك وبقفل الباب.",
+     "bank": "u18-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Do you wash your clothes in the machine? Is the television on?",
+     "ar": "بتغسل هدومك في الغسالة؟ التليفزيون شغال؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "Yes, I wash them in the machine and I put them in the basket. The television and the radio are off.",
+     "ar": "أيوه، بغسلهم في الغسالة وبحطهم في السلة. والتليفزيون والراديو مقفولين.",
+     "bank": "u18-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Turn on the light, please. Is the video on?",
+     "ar": "شغل النور لو سمحت. الفيديو شغال؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "OK, I turn on the light and turn off the air conditioner. The video is off.",
+     "ar": "تمام، بشغل النور وبطفي التكييف. والفيديو مقفول.",
+     "bank": "u18-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Where is the plug? Is the telephone here? Do you have a box?",
+     "ar": "الفيشة فين؟ التليفون هنا؟ عندك صندوق؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "The plug is near the door, the telephone is on the table, and the box has my toothbrush and toothpaste. My bag is next to the box.",
+     "ar": "الفيشة جنب الباب، والتليفون على الطاولة، والصندوق فيه فرشاة سناني والمعجون. وشنطتي جنب الصندوق.",
+     "bank": "u18-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Is there a bath or a toilet in the bathroom? Is the tap open? Do you have a pillow and a blanket?",
+     "ar": "فيه بانيو ولا تواليت في الحمام؟ الحنفية مفتوحة؟ عندك مخدة وبطانية؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "There is a bath and a toilet, and the tap is closed. My pillow and blanket are on the bed, and I move them in the morning.",
+     "ar": "فيه بانيو وتواليت، والحنفية مقفولة. مخدتي وبطانيتي على السرير، وبحركهم الصبح.",
+     "bank": "u18-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u19",
+   "unit": 19,
+   "place": "الفطار",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Are you hungry?",
+     "ar": "إنت جعان؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "I am hungry and thirsty.",
+     "ar": "أنا جعان وعطشان.",
+     "bank": "u19-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "What do you eat for breakfast?",
+     "ar": "بتاكل إيه في الفطار؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Bread with butter and cheese, and an egg.",
+     "ar": "عيش بالزبدة والجبنة، وبيضة.",
+     "bank": "u19-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "What do you drink?",
+     "ar": "بتشرب إيه؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "I drink milk and tea with sugar, and juice sometimes.",
+     "ar": "بشرب لبن وشاي بالسكر، وعصير ساعات.",
+     "bank": "u19-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Do you eat rice and meat for lunch?",
+     "ar": "بتاكل رز ولحمة في الغدا؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes, rice with meat, and pasta for dinner sometimes.",
+     "ar": "أيوه، رز باللحمة، ومكرونة في العشا ساعات.",
+     "bank": "u19-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Do you want a snack?",
+     "ar": "عايز سندوتش خفيف؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "Yes, a snack, and water with it.",
+     "ar": "أيوه، سندوتش خفيف، ومياه معاه.",
+     "bank": "u19-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Do you add salt and pepper to the food?",
+     "ar": "بتحط ملح وفلفل على الأكل؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "A little salt and pepper, and coffee after the meal.",
+     "ar": "شوية ملح وفلفل، وقهوة بعد الوجبة.",
+     "bank": "u19-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u20",
+   "unit": 20,
+   "place": "في سوق الفاكهة — أكل اليوم",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "What do you eat for lunch?",
+     "ar": "بتاكل إيه في الغدا؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "Chicken with potato, tomato and onion, and a salad with cucumber and carrot.",
+     "ar": "فراخ مع بطاطس وطماطم وبصل، وسلطة بخيار وجزر.",
+     "bank": "u20-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Do you eat fish or lamb?",
+     "ar": "بتاكل سمك ولا لحمة ضاني؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "I eat fish on Friday, and lamb with soup on Sunday.",
+     "ar": "باكل سمك يوم الجمعة، وضاني مع شوربة يوم الحد.",
+     "bank": "u20-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Is there a vegetable sandwich for me?",
+     "ar": "فيه سندوتش خضار ليا؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "Yes, and there is pizza and a burger too.",
+     "ar": "أيوه، وفيه بيتزا وبرجر كمان.",
+     "bank": "u20-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "What fruit do you like?",
+     "ar": "بتحب إيه من الفاكهة؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "I like apple, banana, orange, grape, strawberry, mango and watermelon.",
+     "ar": "بحب التفاح والموز والبرتقان والعنب والفراولة والمانجة والبطيخ.",
+     "bank": "u20-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Do you want a cake with chocolate or ice cream?",
+     "ar": "عايز كيك بالشوكولاتة ولا آيس كريم؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "A cake with chocolate, please, and ice cream for my sister.",
+     "ar": "كيك بالشوكولاتة لو سمحت، وآيس كريم لأختي.",
+     "bank": "u20-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "And what do you drink with the meal?",
+     "ar": "وبتشرب إيه مع الأكل؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "Water, and sometimes juice.",
+     "ar": "مياه، وساعات عصير.",
+     "bank": "u20-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u21",
+   "unit": 21,
+   "place": "في المطعم — طلب الأكل",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Can I see the menu, please?",
+     "ar": "ممكن أشوف المنيو لو سمحت؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "Of course. The waiter is here, and the waitress has the menu.",
+     "ar": "طبعاً. الجرسون هنا، والجرسونة معاها المنيو.",
+     "bank": "u21-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "What is your favourite food in this restaurant?",
+     "ar": "إيه أكلك المفضل في المطعم ده؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "The fish dish with garlic and lemon. It is delicious.",
+     "ar": "طبق السمك بالثوم والليمون. ده لذيذ.",
+     "bank": "u21-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Is it hot or cold?",
+     "ar": "سخن ولا بارد؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "It is hot, and the soup is hot too. At the cafe next to us, the yoghurt is cold, with honey.",
+     "ar": "سخن، والشوربة سخنة كمان. في الكافيه اللي جنبنا، الزبادي بارد بالعسل.",
+     "bank": "u21-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Is the lemon sour?",
+     "ar": "الليمون حامض؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes, a little sour. And the cream in the cake is good.",
+     "ar": "أيوه، حامض شوية. والكريمة في الكيك حلوة.",
+     "bank": "u21-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Is the soup vegetarian? I am on a diet.",
+     "ar": "الشوربة نباتي؟ أنا عامل رجيم."
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "Yes, it is vegetarian. The cook uses garlic and lemon, and the cooking here is simple.",
+     "ar": "أيوه، نباتي. الطباخ بيستخدم الثوم والليمون، والطبخ هنا بسيط.",
+     "bank": "u21-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Can we order now? And the bill, please.",
+     "ar": "نطلب دلوقتي؟ والحساب لو سمحت."
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "Yes. Do you want a cup of tea, a glass of water or a bottle of juice?",
+     "ar": "أيوه. عايز فنجان شاي، ولا كوباية مياه، ولا إزازة عصير؟",
+     "bank": "u21-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u22",
+   "unit": 22,
+   "place": "في محل هدوم",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "What is this?",
+     "ar": "إيه ده؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "These are my clothes: a shirt, a T-shirt and trousers.",
+     "ar": "دي هدومي: قميص وتي شيرت وبنطلون.",
+     "bank": "u22-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Do you like these jeans?",
+     "ar": "بتحب الجينز ده؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Yes, and I like the shorts and the skirt too.",
+     "ar": "أيوه، وبحب الشورت والجيبة كمان.",
+     "bank": "u22-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Is this your dress?",
+     "ar": "ده فستانك؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "No, it is my sister's dress, and this is her jacket.",
+     "ar": "لأ، ده فستان أختي، وده الجاكيت بتاعها.",
+     "bank": "u22-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Where is your coat? Is it cold?",
+     "ar": "بالطو فين؟ الجو برد؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "My coat and my sweater are in the bag.",
+     "ar": "بالطو والبلوفر بتاعي في الشنطة.",
+     "bank": "u22-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Do you have new shoes?",
+     "ar": "عندك جزم جديدة؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "I have shoes, boots and sandals, and this is my hat and my scarf.",
+     "ar": "عندي جزم وبوت وصنادل، ودي البرنيطة والسكارف بتاعي.",
+     "bank": "u22-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Where is your ring? Is this your watch?",
+     "ar": "خاتمك فين؟ الساعة دي بتاعتك؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "My ring is at home, and this is my watch. My glasses are here, and my wallet and umbrella are in the bag.",
+     "ar": "خاتمي في البيت، ودي ساعتي. ونضارتي هنا، ومحفظتي والشمسية في الشنطة.",
+     "bank": "u22-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u23",
+   "unit": 23,
+   "place": "المقاس واللون",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "What do you wear at work?",
+     "ar": "بتلبس إيه في الشغل؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "I wear a white shirt and black trousers.",
+     "ar": "بلبس قميص أبيض وبنطلون أسود.",
+     "bank": "u23-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Do you like this blue shirt? Is the colour nice?",
+     "ar": "بتحب القميص الأزرق ده؟ اللون حلو؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "I like the green one and the yellow one too.",
+     "ar": "بحب الأخضر والأصفر كمان.",
+     "bank": "u23-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Put on your jacket. It is cold.",
+     "ar": "البس الجاكيت. الجو برد."
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "OK, and I take off my sweater.",
+     "ar": "تمام، وهاقلع البلوفر.",
+     "bank": "u23-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Can I try on this red dress?",
+     "ar": "ممكن أقيس الفستان الأحمر ده؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes, and try the pink one and the purple one.",
+     "ar": "أيوه، وقيس الوردي والبنفسجي.",
+     "bank": "u23-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Are there brown shoes? I want grey shoes.",
+     "ar": "فيه جزم بني؟ عايز جزم رمادي."
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "The brown shoes are here, and the grey shoes are in the clothes shop.",
+     "ar": "الجزم البني هنا، والجزم الرمادي في محل الهدوم.",
+     "bank": "u23-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Where is your shopping bag? Is your pyjamas in it?",
+     "ar": "شنطة التسوق بتاعتك فين؟ البيجامة فيها؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "My shopping bag is here, and my pyjamas and my swimsuit are in it. The dark colour is better.",
+     "ar": "شنطة التسوق هنا، والبيجامة والمايوه فيها. اللون الغامق أحسن.",
+     "bank": "u23-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u24",
+   "unit": 24,
+   "place": "عند الدكتور",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Are you sick?",
+     "ar": "إنت عيان؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "Yes, my body is tired and my head hurts.",
+     "ar": "أيوه، جسمي تعبان وراسي بيوجعني.",
+     "bank": "u24-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "What is the problem? Is it your tooth?",
+     "ar": "المشكلة إيه؟ سنك؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "No, I have a toothache in one tooth, and my teeth are not good.",
+     "ar": "لأ، عندي وجع سنان في سنة، وسناني مش حلوة.",
+     "bank": "u24-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Do you have a stomachache?",
+     "ar": "عندك وجع بطن؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "Yes, and my back hurts too.",
+     "ar": "أيوه، وضهري بيوجعني كمان.",
+     "bank": "u24-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Is the doctor here? Is the nurse in the hospital?",
+     "ar": "الدكتور هنا؟ الممرضة في المستشفى؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "The doctor is here, and the nurse is in the hospital.",
+     "ar": "الدكتور هنا، والممرضة في المستشفى.",
+     "bank": "u24-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Can you show me your face? Your hair is long. Open your mouth.",
+     "ar": "تقدر توريني وشك؟ شعرك طويل. افتح بقك."
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "OK. My eye and my nose are red, and my ear hurts.",
+     "ar": "تمام. عيني ومناخيري حمرا، وودني بتوجعني.",
+     "bank": "u24-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Give me your hand and your arm. Can you move your leg and your foot?",
+     "ar": "اديني إيدك ودراعك. تقدر تحرك رجلك وقدمك؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "My hand and my arm are here. My leg is OK, and my feet are cold.",
+     "ar": "إيدي ودراعي هنا. رجلي كويسة، وقدمي باردة.",
+     "bank": "u24-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u25",
+   "unit": 25,
+   "place": "في الصيدلية",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "What's the matter?",
+     "ar": "فيه إيه؟ مالك؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "I feel ill. My head hurts and I have a headache.",
+     "ar": "حاسس إني تعبان. راسي بيوجعني وعندي صداع.",
+     "bank": "u25-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Do you cough? Are you tired?",
+     "ar": "بتكح؟ إنت تعبان؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Yes, I cough at night, and I feel tired.",
+     "ar": "أيوه، بكح بالليل، وحاسس إني تعبان.",
+     "bank": "u25-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Do you sleep well? Do you wake up early?",
+     "ar": "بتنام كويس؟ بتصحى بدري؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "I sleep late, and I wake up early.",
+     "ar": "بنام متأخر، وبصحى بدري.",
+     "bank": "u25-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Do you take medicine? Do you exercise?",
+     "ar": "بتاخد دوا؟ بتتمرن؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "I take medicine every day, and I exercise in the morning. My doctor is a handsome man.",
+     "ar": "باخد دوا كل يوم، وبتمرن الصبح. ودكتوري راجل وسيم.",
+     "bank": "u25-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Do you have a hospital appointment?",
+     "ar": "عندك ميعاد في المستشفى؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "Yes, my appointment is on Monday, and the pharmacy is here. My feeling is better now.",
+     "ar": "أيوه، ميعادي الاتنين، والصيدلية هنا. إحساسي أحسن دلوقتي.",
+     "bank": "u25-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Get better soon. Eat well and be healthy.",
+     "ar": "قوم بالسلامة. كل كويس وخليك صحي."
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "I am not afraid. I am strong, my health is good, and my baby is beautiful with blonde hair.",
+     "ar": "أنا مش خايف. أنا قوي، وصحتي كويسة، وبيبي بتاعي جميل وشعره أشقر.",
+     "bank": "u25-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u26",
+   "unit": 26,
+   "place": "السؤال عن مكان في المدينة",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Is there a park in your area?",
+     "ar": "فيه جنينة في منطقتك؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "There is a park in my area, and a big building in the city centre.",
+     "ar": "فيه جنينة في منطقتي، وعمارة كبيرة في وسط البلد.",
+     "bank": "u26-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Where is the post office?",
+     "ar": "مكتب البريد فين؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "The post office is next to the police station, and the mosque is behind it.",
+     "ar": "مكتب البريد جنب قسم الشرطة، والجامع وراه.",
+     "bank": "u26-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Is your town big? Is the capital big?",
+     "ar": "بلدك كبيرة؟ العاصمة كبيرة؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "My town is small, and the capital is big. My village is small too.",
+     "ar": "بلدتي صغيرة، والعاصمة كبيرة. وقريتي صغيرة كمان.",
+     "bank": "u26-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Is there a cinema or a theatre?",
+     "ar": "فيه سينما ولا مسرح؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "There is a cinema, and the theatre is in the centre.",
+     "ar": "فيه سينما، والمسرح في الوسط.",
+     "bank": "u26-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Is there a club and a gym?",
+     "ar": "فيه نادي وجيم؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "Yes, and the swimming pool is next to the gym. The car park is behind the building.",
+     "ar": "أيوه، وحمام السباحة جنب الجيم. والباركنج ورا العمارة.",
+     "bank": "u26-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Do you like the zoo and the farm?",
+     "ar": "بتحب حديقة الحيوان والمزرعة؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "I like the zoo, and the farm is a nice place. The local shop has a big shop window.",
+     "ar": "بحب حديقة الحيوان، والمزرعة مكان لطيف. والمحل المحلي فيه فاترينة كبيرة.",
+     "bank": "u26-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u27",
+   "unit": 27,
+   "place": "وصف المنطقة",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Is your city quiet?",
+     "ar": "مدينتك هادية؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "The suburb is quiet, but downtown is busy every day.",
+     "ar": "الضواحي هادية، لكن وسط البلد زحمة كل يوم.",
+     "bank": "u27-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Is the park far from your house?",
+     "ar": "الجنينة بعيدة عن بيتك؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "No, the park near my house is in the city centre, next to the bank.",
+     "ar": "لأ، الجنينة اللي قريب من بيتي في وسط البلد، جنب البنك.",
+     "bank": "u27-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Is the road dangerous for a pedestrian?",
+     "ar": "الطريق خطر على الماشي؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "Yes, and there is a new lamp post and an old bench at the exit.",
+     "ar": "أيوه، وفيه عمود نور جديد ودكة قديمة عند المخرج.",
+     "bank": "u27-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Is the market big or small?",
+     "ar": "السوق كبير ولا صغير؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "It is big and modern, and the tall building is popular with people.",
+     "ar": "كبير وحديث، والعمارة الطويلة مشهورة عند الناس.",
+     "bank": "u27-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Is there a pool near the city?",
+     "ar": "فيه حمام سباحة قريب من المدينة؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "Yes, a nice small pool, and it is not dangerous.",
+     "ar": "أيوه، حمام سباحة صغير ولطيف، ومش خطر.",
+     "bank": "u27-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Are the shops new?",
+     "ar": "المحلات جديدة؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "Some shops are new, and the old shop is still good.",
+     "ar": "فيه محلات جديدة، والمحل القديم لسه كويس.",
+     "bank": "u27-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u28",
+   "unit": 28,
+   "place": "في المحطة — خطة سفر",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Do you travel a lot?",
+     "ar": "بتسافر كتير؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "I travel every year. This trip is my first flight, and I ride a bike and a motorbike at home.",
+     "ar": "بسافر كل سنة. الرحلة دي أول طيران ليا، وبركب عجلة وموتوسيكل في البلد.",
+     "bank": "u28-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Do you have a ticket and a passport?",
+     "ar": "معاك تذكرة وجواز سفر؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "I have a ticket, a passport and a visa. I book a room in a hotel.",
+     "ar": "معايا تذكرة وجواز سفر وتأشيرة. وحجزت أوضة في فندق.",
+     "bank": "u28-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Is the hotel near the beach and the sea?",
+     "ar": "الفندق قريب من الشط والبحر؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "Yes, and the mountain is behind the hotel. I drive a car to the beach.",
+     "ar": "أيوه، والجبل ورا الفندق. بسوق عربية للشط.",
+     "bank": "u28-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Do you check in at the airport? Is the plane big?",
+     "ar": "بتعمل إجراءات السفر في المطار؟ الطيارة كبيرة؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes, I check in at the airport, and the plane is big. My luggage and my suitcase are here.",
+     "ar": "أيوه، بعمل الإجراءات في المطار، والطيارة كبيرة. شنط السفر والشنطة بتاعتي هنا.",
+     "bank": "u28-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Do you visit the museum? Are you a tourist?",
+     "ar": "بتزور المتحف؟ إنت سائح؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "I am a tourist, and I visit the museum and the old street. I have a map.",
+     "ar": "أنا سائح، وبزور المتحف والشارع القديم. ومعايا خريطة.",
+     "bank": "u28-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "How do you go to the station? By bus, by taxi or by train?",
+     "ar": "بتروح المحطة إزاي؟ بالأتوبيس ولا التاكسي ولا القطر؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "I walk to the bus stop, and then I take the bus. The journey is short, and the road is good.",
+     "ar": "بمشي لموقف الأتوبيس، وبعدين بركب الأتوبيس. المشوار قصير، والطريق كويس.",
+     "bank": "u28-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u29",
+   "unit": 29,
+   "place": "السؤال عن الطريق والمحطة",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Excuse me, where is the airport? Is it far from here?",
+     "ar": "لو سمحت، المطار فين؟ بعيد من هنا؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "Yes, it is twenty kilometres to the north, and the station is in the east.",
+     "ar": "أيوه، عشرين كيلومتر ناحية الشمال، والمحطة في الشرق.",
+     "bank": "u29-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "How do I get to the station?",
+     "ar": "أروح المحطة إزاي؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Go left at the traffic light, then turn near the bank.",
+     "ar": "روح شمال عند إشارة المرور، وبعدين لف جنب البنك.",
+     "bank": "u29-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "I'd like a ticket to Cairo, please. One-way?",
+     "ar": "عايز تذكرة للقاهرة لو سمحت. ذهاب فقط؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "A one-way ticket or a return ticket? Platform number four, and the train leaves at nine.",
+     "ar": "تذكرة ذهاب فقط ولا ذهاب وعودة؟ الرصيف رقم أربعة، والقطر بيمشي الساعة تسعة.",
+     "bank": "u29-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Is the train on time? Can I rent a car there?",
+     "ar": "القطر في الميعاد؟ أقدر أأجر عربية هناك؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "It arrives at twelve, on time. The traffic is bad in the south and the west, so take a boat to the island.",
+     "ar": "بيوصل الساعة اتناشر في الميعاد. المرور وحش في الجنوب والغرب، فخد مركب للجزيرة.",
+     "bank": "u29-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Is the island far? I want to take my bicycle.",
+     "ar": "الجزيرة بعيدة؟ عايز آخد عجلتي."
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "It is one kilometre, five hundred metres from here, and the boat does not wait.",
+     "ar": "على بعد كيلومتر وخمسميت متر من هنا، والمركب مش بتستنى.",
+     "bank": "u29-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "I am on vacation, so I can come back later. When does the plane land?",
+     "ar": "أنا في أجازة، فأقدر أجي بعدين. الطيارة بتهبط إمتى؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "At eight. The road is slow for one mile, so come early.",
+     "ar": "الساعة تمانية. الطريق بطيء لمسافة ميل، فتعالى بدري.",
+     "bank": "u29-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u30",
+   "unit": 30,
+   "place": "في السوبر ماركت — شراء",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Where do you buy your food?",
+     "ar": "بتشتري أكل بيتك منين؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "At the supermarket, with a shopping list and a trolley.",
+     "ar": "من السوبر ماركت، بقائمة مشتريات وترولي.",
+     "bank": "u30-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Do you buy bread at the bakery?",
+     "ar": "بتشتري العيش من الفرن؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Yes, and meat at the butcher, and medicine at the chemist. The toy shop and the shoe shop are in the market.",
+     "ar": "أيوه، واللحمة من الجزار، والدوا من الصيدلية. محل اللعب ومحل الجزم في السوق.",
+     "bank": "u30-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "I'm just looking, thanks. How much does it cost?",
+     "ar": "أنا بتفرج بس، شكراً. ده بكام؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "The price tag says twenty pounds. Do you want it?",
+     "ar": "ورقة السعر مكتوب عليها عشرين جنيه. عايزه؟",
+     "bank": "u30-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Do you have this in blue? Can I try it on?",
+     "ar": "عندك ده بالأزرق؟ ممكن أقيسه؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes, this is blue, and you can try it on in the shop.",
+     "ar": "أيوه، ده أزرق، وتقدر تقيسه في المحل.",
+     "bank": "u30-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "I'd like to buy this present. Can I pay by card?",
+     "ar": "عايز أشتري الهدية دي. أقدر أدفع بالكارت؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "Yes, or pay in cash at the cash desk. For a refund, come back with the price tag.",
+     "ar": "أيوه، أو ادفع كاش عند الكاشير. لو عايز استرجاع، ارجع بورقة السعر.",
+     "bank": "u30-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Do you sell presents in the bookshop? Is there online shopping too?",
+     "ar": "بتتبيعوا هدايا في المكتبة؟ فيه شراء أونلاين كمان؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "We sell presents in the bookshop. You can order online at the shopping centre too.",
+     "ar": "بنبيع هدايا في المكتبة. وتقدر تطلب أونلاين من المركز التجاري كمان.",
+     "bank": "u30-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u31",
+   "unit": 31,
+   "place": "أول يوم شغل",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Where do you work?",
+     "ar": "بتشتغل فين؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "I work in an office in the city centre. My company is big.",
+     "ar": "بشتغل في مكتب في وسط البلد. شركتي كبيرة.",
+     "bank": "u31-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Do you have a meeting today? Is the interview today?",
+     "ar": "عندك اجتماع النهاردة؟ المقابلة النهاردة؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "I have a meeting today, and the interview is tomorrow. The deadline is tomorrow too.",
+     "ar": "عندي اجتماع النهاردة، والمقابلة بكرة. وآخر ميعاد للتسليم بكرة كمان.",
+     "bank": "u31-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Do you send a message every day?",
+     "ar": "بتبعت رسالة كل يوم؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "I send a message, a letter and a report every day, and I call the customer.",
+     "ar": "ببعت رسالة وخطاب وتقرير كل يوم، وبكلم العميل.",
+     "bank": "u31-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Do you have a form for the customer?",
+     "ar": "عندك استمارة للعميل؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes, and the customer is here for a meeting about business.",
+     "ar": "أيوه، والعميل هنا لاجتماع عن البيزنس.",
+     "bank": "u31-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Is your job near your house? What does your family do?",
+     "ar": "شغلك قريب من بيتك؟ عيلتك بتشتغل إيه؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "My job is near my house, the pay is good, and I have a plan for next year. My father is a farmer, my brother is a driver and my uncle is a police officer.",
+     "ar": "شغلي قريب من بيتي، والدفع كويس، وعندي خطة للسنة الجاية. أبويا فالح، وأخويا سواق، وعمي ظابط شرطة.",
+     "bank": "u31-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Is she a singer? Is your sister a shop assistant?",
+     "ar": "هي مطربة؟ أختك بائعة؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "She is a singer, my sister is a shop assistant, and her friend is an actor. My cousin is an actress, and my friend is an artist.",
+     "ar": "هي مطربة، وأختي بائعة، وصاحبها ممثل. وبنت خالتي ممثلة، وصاحبي فنان.",
+     "bank": "u31-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u32",
+   "unit": 32,
+   "place": "مقابلة شغل",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Do you work full-time?",
+     "ar": "بتشتغل دوام كامل؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "I work full-time, and I start work at eight o'clock. My brother works in the police.",
+     "ar": "بشتغل دوام كامل، وببدأ شغل الساعة تمانية. وأخويا بيشتغل في الشرطة.",
+     "bank": "u32-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Why do you work hard? Do you want more money?",
+     "ar": "بتشتغل بجد ليه؟ عايز فلوس أكتر؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "I work hard because I want a promotion, a new post and more money.",
+     "ar": "بشتغل بجد علشان عايز ترقية ومنصب جديد وفلوس أكتر.",
+     "bank": "u32-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Do you work in an office or from home? Is this your career?",
+     "ar": "بتشتغل في مكتب ولا من البيت؟ ده مسارك المهني؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "I work in an office, and sometimes I work from home. This is my career.",
+     "ar": "بشتغل في مكتب، وساعات بشتغل من البيت. وده مساري المهني.",
+     "bank": "u32-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "What do you do?",
+     "ar": "بتشتغل إيه؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "I work as a teacher, but I want to be a writer.",
+     "ar": "بشتغل مدرس، بس عايز أبقى كاتب.",
+     "bank": "u32-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Is your team big? What is your best skill?",
+     "ar": "فريقك كبير؟ أحسن مهارة عندك إيه؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "My team has a new worker and a new product. I have overtime, my break time is at twelve, and my best skill is writing.",
+     "ar": "فريقي فيه عامل جديد ومنتج جديد. عندي وقت إضافي، ووقت الراحة الساعة اتناشر، وأحسن مهارة عندي الكتابة.",
+     "bank": "u32-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Do you work part-time? Do you look for a job?",
+     "ar": "بتشتغل دوام جزئي؟ بتدور على شغل؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "No, I work full-time, and I look for a job in a big company. I want to get a job there, and I apply for a job every week. I finish work at four, and success is important.",
+     "ar": "لأ، بشتغل دوام كامل، وبدور على شغل في شركة كبيرة. عايز ألاقي شغل هناك، وبقدم على وظيفة كل أسبوع. وبخلص شغل الساعة أربعة، والنجاح مهم.",
+     "bank": "u32-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u33",
+   "unit": 33,
+   "place": "في الفصل — الجامعة",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Are you a student at the university?",
+     "ar": "إنت طالب في الجامعة؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "Yes, I am a student, and my college is big. My school was small.",
+     "ar": "أيوه، أنا طالب، وكليتي كبيرة. ومدرستي كانت صغيرة.",
+     "bank": "u33-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "What is your favourite subject?",
+     "ar": "مادتك المفضلة إيه؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "English, Arabic, science, history and geography. I like every subject.",
+     "ar": "إنجليزي وعربي وعلوم وتاريخ وجغرافيا. بحب كل المواد.",
+     "bank": "u33-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Do you have a class today? Is the classroom open?",
+     "ar": "عندك حصة النهاردة؟ الفصل مفتوح؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "I have a class today, and the lesson is in the classroom.",
+     "ar": "عندي حصة النهاردة، والدرس في الفصل.",
+     "bank": "u33-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Do you have homework and a test?",
+     "ar": "عندك واجب واختبار؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "I have homework, and my exam is tomorrow. The test is on page ten.",
+     "ar": "عندي واجب، وامتحاني بكرة. والاختبار في صفحة عشرة.",
+     "bank": "u33-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Where is your pen? Is the teacher here?",
+     "ar": "قلمك فين؟ المدرس هنا؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "My pen, my pencil and my ruler are on the book, and the teacher is here. My notebook and paper are here too.",
+     "ar": "قلمي وقلم الرصاص والمسطرة على الكتاب، والمدرس هنا. وكشكولي وورقي هنا كمان.",
+     "bank": "u33-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Do you have a computer? What is your phone number?",
+     "ar": "عندك كمبيوتر؟ رقم تليفونك إيه؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "I have a computer and a mouse, and I use the internet. My email is on the website of the library, and I have a dictionary.",
+     "ar": "عندي كمبيوتر وماوس، وبستخدم الإنترنت. إيميلي على موقع المكتبة، وعندي قاموس.",
+     "bank": "u33-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u34",
+   "unit": 34,
+   "place": "مراجعة الدرس مع زميل",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Do you study English at school?",
+     "ar": "بتذاكر إنجليزي في المدرسة؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "Yes, I study English and art, and I like music and sport.",
+     "ar": "أيوه، بذاكر إنجليزي وفن، وبحب الموسيقى والرياضة.",
+     "bank": "u34-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Is the lesson easy or difficult?",
+     "ar": "الدرس سهل ولا صعب؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "It is difficult, but it is interesting, and I learn new words.",
+     "ar": "صعب، بس ممتع، وبتعلم كلمات جديدة.",
+     "bank": "u34-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Do you read and write in the class?",
+     "ar": "بتقرأ وتكتب في الحصة؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "I read and I write, and I listen to the teacher. Then I practise at home.",
+     "ar": "بقرأ وبكتب، وبسمع المدرس. وبعدين بتدرب في البيت.",
+     "bank": "u34-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Do you remember every word? Do you forget the new words?",
+     "ar": "بتفتكر كل كلمة؟ بتنسى الكلمات الجديدة؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "I remember some words, and I forget the hard ones. The teacher can explain them.",
+     "ar": "بفتكر بعض الكلمات، وبنسى الصعب. والمدرس يقدر يشرحهم.",
+     "bank": "u34-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Do you check your homework? Are you ready to start?",
+     "ar": "بتراجع واجبك؟ جاهز تبدأ؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "I check it, and I correct my mistakes. One answer is wrong and the others are right. I am ready to start, and I finish at the end of the day.",
+     "ar": "براجعه، وبصحح غلطاتي. إجابة واحدة غلط والباقي صح. وأنا جاهز أبدأ، وبخلص في آخر اليوم.",
+     "bank": "u34-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Is the break long? Is the holiday long? Is the book boring?",
+     "ar": "الفسحة طويلة؟ الأجازة طويلة؟ الكتاب ممل؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "The break is short and the holiday is long. My classmate and I begin a project in a group, and the book is not boring. It is important.",
+     "ar": "الفسحة قصيرة والأجازة طويلة. زميلي وأنا بنبدأ مشروع في مجموعة، والكتاب مش ممل. وهو مهم.",
+     "bank": "u34-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u35",
+   "unit": 35,
+   "place": "مناقشة موضوع",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Do you take notes in the class?",
+     "ar": "بتاخد ملاحظات في الحصة؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "Yes, I take notes, and my notes are in a list.",
+     "ar": "أيوه، باخد ملاحظات، وملاحظاتي في قائمة.",
+     "bank": "u35-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Do you read an article every day?",
+     "ar": "بتقرأ مقال كل يوم؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "I read the article, the paragraph and the text, and the title is on the first line.",
+     "ar": "بقرأ المقال والفقرة والنص، والعنوان في أول سطر.",
+     "bank": "u35-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "What is the topic of the article?",
+     "ar": "موضوع المقال إيه؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "The topic is the culture of the festival in the last century, and the story of the scientist is in this section.",
+     "ar": "الموضوع هو ثقافة المهرجان في القرن اللي فات، وقصة العلام في القسم ده.",
+     "bank": "u35-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Do you discuss the text? Do you describe the picture?",
+     "ar": "بتناقش النص؟ بتوصف الصورة؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "We discuss it, and I write a description of the picture. Then we compare the two texts.",
+     "ar": "بنناقشه، وبكتب وصف للصورة. وبعدين بنقارن النصين.",
+     "bank": "u35-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Is the spelling of this phrase correct? Does it mean a rule?",
+     "ar": "تهجئة العبارة دي صح؟ معناها قاعدة؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "The spelling is correct, and it means a rule. Do you guess the answer?",
+     "ar": "التهجئة صح، ومعناها قاعدة. بتخمن الإجابة؟",
+     "bank": "u35-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Is the timetable complete? Where is the result?",
+     "ar": "الجدول كامل؟ النتيجة فين؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "The timetable is complete, and the result is in the chart. I want to improve my writing and my reading, and the practice and the dialogue help me. The design of the book is nice too.",
+     "ar": "الجدول كامل، والنتيجة في الرسم البياني. عايز أحسن كتابتي وقراءتي، والتمرين والحوار بيساعدوني. وتصميم الكتاب حلو كمان.",
+     "bank": "u35-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u36",
+   "unit": 36,
+   "place": "وقت الفراغ",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "What is your hobby in your free time?",
+     "ar": "هوايتك إيه في وقت فراغك؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "My hobby is football, and I play every day. I enjoy it.",
+     "ar": "هوايتي الكورة، وبلعب كل يوم. وبستمتع بيها.",
+     "bank": "u36-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Do you play tennis or volleyball?",
+     "ar": "بتلعب تنس ولا كرة طايرة؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "I play tennis, but I hate volleyball. I prefer football.",
+     "ar": "بلعب تنس، بس بكره الكرة الطايرة. وفضّل الكورة.",
+     "bank": "u36-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Do you swim or run?",
+     "ar": "بتعوم ولا بتجري؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "I swim and I run in the morning.",
+     "ar": "بعوم وبجري الصبح.",
+     "bank": "u36-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Do you sing or dance?",
+     "ar": "بتغني ولا بترقص؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "I do not sing, but I dance with my friends. I draw and paint too.",
+     "ar": "مش بغني، بس برقص مع أصحابي. وبرسم وألون كمان.",
+     "bank": "u36-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Do you watch the match? Does your player win?",
+     "ar": "بتتفرج على الماتش؟ لاعبك بيكسب؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "I watch the game, and my player wins. My team can lose sometimes.",
+     "ar": "بتفرج على اللعبة، ولاعبي بيكسب. وفريقي ممكن يخسر ساعات.",
+     "bank": "u36-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Do you like films and songs?",
+     "ar": "بتحب الأفلام والأغاني؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "I like every film and every movie. I listen to a song, and I read a magazine, a newspaper and a programme about the video game. My camera and my photo are here.",
+     "ar": "بحب كل فيلم وكل موفي. وبسمع أغنية، وبقرأ مجلة وجريدة وبرنامج عن لعبة الفيديو. وكاميرتي وصورتي هنا.",
+     "bank": "u36-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u37",
+   "unit": 37,
+   "place": "خطة نهاية الأسبوع",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "What do you do in your free time?",
+     "ar": "بتعمل إيه في وقت فراغك؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "I like playing football, and my favourite sport is swimming. I have a new ball.",
+     "ar": "بحب ألعب كورة، ورياضتي المفضلة العوم. وعندي كورة جديدة.",
+     "bank": "u37-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Do you take a photo with your camera?",
+     "ar": "بتصور بكاميرتك؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "I take a photo, and I have a photograph of my favourite player. He is a star.",
+     "ar": "بصور، وعندي صورة فوتوغرافية للاعيبي المفضل. هو نجم.",
+     "bank": "u37-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Do you play the guitar?",
+     "ar": "بتعزف جيتار؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "I play the guitar, and my sister plays the piano and the violin.",
+     "ar": "بعزف جيتار، وأختي بتعزف بيانو وكمان.",
+     "bank": "u37-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Is there a concert on Friday?",
+     "ar": "فيه حفلة موسيقية يوم الجمعة؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes, and the band is good. There is a party after the concert.",
+     "ar": "أيوه، والفرقة كويسة. وفيه حفلة بعد الحفلة الموسيقية.",
+     "bank": "u37-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Do you play cards? Are you bored?",
+     "ar": "بتلعب كوتشينة؟ إنت زهقان؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "I play cards with my friends, and I am not bored. The painting is beautiful.",
+     "ar": "بلعب كوتشينة مع أصحابي، ومش زهقان. واللوحة جميلة.",
+     "bank": "u37-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Let's go out. Are you excited?",
+     "ar": "يلا نخرج. إنت متحمس؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "I do not like watching TV, but I like this film. It is fun and funny, and I am happy. The dancing and the dancer are exciting, and I relax with my friends.",
+     "ar": "مش بحب أتفرج على التليفزيون، بس بحب الفيلم ده. هو متعة ومضحك، وأنا مبسوط. والرقص والراقص مثيرين، وبسترخي مع أصحابي.",
+     "bank": "u37-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u38",
+   "unit": 38,
+   "place": "كلام عن الجو",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "What's the weather like today?",
+     "ar": "الجو عامل إيه النهاردة؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "The weather is nice today. It is sunny and warm.",
+     "ar": "الجو حلو النهاردة. الشمس طالعة ودافي.",
+     "bank": "u38-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Is it raining?",
+     "ar": "بتشتي؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "No. It's raining in the north, but here there is sunshine and a little wind.",
+     "ar": "لأ. بتشتي في الشمال، بس هنا فيه شمس وريح خفيفة.",
+     "bank": "u38-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Is it cold in the morning? Is it a hot day?",
+     "ar": "الجو برد الصبح؟ يوم حر؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "It's cold in the winter, but it is cool in the morning and it's hot in the afternoon.",
+     "ar": "الجو برد في الشتا، بس بارد شوية الصبح وحر بعد الضهر.",
+     "bank": "u38-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Is it windy and cloudy?",
+     "ar": "فيه ريح وغايم؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes, it is windy and cloudy today.",
+     "ar": "أيوه، فيه ريح وغايم النهاردة.",
+     "bank": "u38-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Is there snow in the winter? Is there ice?",
+     "ar": "فيه تلج في الشتا؟ فيه تلج متجمد؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "There is snow and rain in the winter, and it is a snowy, rainy day. The ice is on the road.",
+     "ar": "فيه تلج ومطر في الشتا، واليوم مثلج وممطر. والتلج المتجمد على الطريق.",
+     "bank": "u38-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Is it foggy? Is there fog?",
+     "ar": "فيه شبورة؟ فيه شبورة؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "There is fog in the morning, and it is a cold day. The sun is not here.",
+     "ar": "فيه شبورة الصبح، واليوم برد. والشمس مش موجودة.",
+     "bank": "u38-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u39",
+   "unit": 39,
+   "place": "في جنينة الحيوان",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Do you like animals?",
+     "ar": "بتحب الحيوانات؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "Yes, I have a cat, a dog and a bird at home.",
+     "ar": "أيوه، عندي قطة وكلب وطير في البيت.",
+     "bank": "u39-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "What sound does the bird make?",
+     "ar": "الطير بيعمل صوت إيه؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "A small, nice sound every morning.",
+     "ar": "صوت صغير ولطيف كل صباح.",
+     "bank": "u39-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Is there a farm near the river?",
+     "ar": "فيه مزرعة قريب من النهر؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "Yes, with a cow, a horse, a sheep and a duck.",
+     "ar": "أيوه، فيها بقرة وحصان وخروف وبطة.",
+     "bank": "u39-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Is the elephant in the zoo?",
+     "ar": "الفيل في حديقة الحيوان؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes, and the lion is a dangerous animal there.",
+     "ar": "أيوه، والسبع حيوان خطر هناك.",
+     "bank": "u39-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Is there a snake under the tree? Do not make a fire here.",
+     "ar": "فيه تعبان تحت الشجرة؟ متولعش نار هنا."
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "Yes, there is. Keep the fire away from the flower and the plant.",
+     "ar": "أيوه، فيه. خلي النار بعيدة عن الزهرة والنبات.",
+     "bank": "u39-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Is the air clean here, and do you read about space?",
+     "ar": "الهوا نضيف هنا، وبتقرأ عن الفضاء؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "The air is clean, and I read about space every day.",
+     "ar": "الهوا نضيف، وبقرأ عن الفضاء كل يوم.",
+     "bank": "u39-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u40",
+   "unit": 40,
+   "place": "وصف لاعب مشهور",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Is this the famous player? Is he kind and friendly?",
+     "ar": "ده اللاعب المشهور؟ هو طيب وودود؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "Yes, he is famous, kind and friendly, and he is the best player in the country.",
+     "ar": "أيوه، مشهور وطيب وودود، وأحسن لاعب في البلد.",
+     "bank": "u40-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Is he young or old? Is he fast?",
+     "ar": "هو صغير ولا كبير؟ هو سريع؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "He is young and very fast. His hair is short, and his brother is old and slow.",
+     "ar": "هو صغير وسريع أوي. شعره قصير، وأخوه كبير وبطيء.",
+     "bank": "u40-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Is the match long? Are all the chairs full?",
+     "ar": "الماتش طويل؟ كل الكراسي مليانة؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "The match is long, and all the chairs are full. Many people are here.",
+     "ar": "الماتش طويل، وكل الكراسي مليانة. ناس كتير هنا.",
+     "bank": "u40-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Are some of them sad and angry? Why?",
+     "ar": "فيه منهم زعلانين وغضبانين؟ ليه؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes, some people are sad and angry because the match is bad, and they do not have much money.",
+     "ar": "أيوه، ناس زعلانة وغضبانة علشان الماتش وحش، ومعاهمش فلوس كتير.",
+     "bank": "u40-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Is his brother a good player too? Is he better than the other players?",
+     "ar": "أخوه لاعب كويس كمان؟ أحسن من اللاعبين التانيين؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "He is good, but not better than his brother. Only a few people know him, and he has little time.",
+     "ar": "هو كويس، بس مش أحسن من أخوه. ناس قليلة تعرفه، ووقته قليل.",
+     "bank": "u40-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Is this story true or false? Do you have any water?",
+     "ar": "القصة دي صح ولا غلط؟ معاك مياه؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "It is true, every word, and I have a little water for you. I also have another photo of the same player, but it is different.",
+     "ar": "صح، كل كلمة، ومعايا شوية مياه ليك. وعندي كمان صورة تانية لنفس اللاعب، بس مختلفة.",
+     "bank": "u40-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u41",
+   "unit": 41,
+   "place": "في السينما — رأي في فيلم",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "What do you think of this film?",
+     "ar": "رأيك إيه في الفيلم ده؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "It is great. The story is wonderful, the main actor is amazing and the film is fantastic.",
+     "ar": "ده عظيم. القصة رائعة، والممثل الأساسي مذهل، والفيلم جامد.",
+     "bank": "u41-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Is the story real? Is it a common story?",
+     "ar": "القصة حقيقية؟ قصة شائعة؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "It is not real, but it is possible. It is a common story, and it is only a film.",
+     "ar": "مش حقيقية، بس ممكنة. قصة شائعة، وهو فيلم بس.",
+     "bank": "u41-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Is it similar to the other film? Is it special?",
+     "ar": "شبه الفيلم التاني؟ مميز؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "Yes, it is similar, but this film is perfect and the other one is terrible.",
+     "ar": "أيوه شبهه، بس الفيلم ده مثالي والتاني فظيع.",
+     "bank": "u41-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Is the end positive or negative?",
+     "ar": "النهاية إيجابية ولا سلبية؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "It is positive, and it is natural for the people in the story. It is useful for my English too.",
+     "ar": "إيجابية، وطبيعية للناس في القصة. ومفيد لإنجليزيتي كمان.",
+     "bank": "u41-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Is the cinema large? Are there enough chairs? Is the price high?",
+     "ar": "السينما كبيرة؟ فيه كراسي كفاية؟ السعر عالي؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "The cinema is large and pretty, we have enough chairs and two extra tickets, and the price is fine, not high.",
+     "ar": "السينما كبيرة وجميلة، عندنا كراسي كفاية وتذكرتين زيادة، والسعر كويس مش عالي.",
+     "bank": "u41-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Are you interested in the story? Is it your personal story?",
+     "ar": "إنت مهتم بالقصة؟ دي قصتك الشخصية؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "I am interested, but it is not my personal story. I have a quick question: is that fat cat in front of the door yours?",
+     "ar": "أنا مهتم، بس مش قصتي الشخصية. عندي سؤال سريع: القطة التخينة اللي قدام الباب دي بتاعتك؟",
+     "bank": "u41-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u42",
+   "unit": 42,
+   "place": "وصف البيت والطريق",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "What is the name of your street?",
+     "ar": "اسم شارعك إيه؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "The name of the street is Al-Nour, in a small area next to the mosque.",
+     "ar": "اسم الشارع النور، في منطقة صغيرة جنب الجامع.",
+     "bank": "u42-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Is your flat opposite the market?",
+     "ar": "شقتك قصاد السوق؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Yes, it is opposite the market and behind the bakery.",
+     "ar": "أيوه، قصاد السوق وورا الفرن.",
+     "bank": "u42-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "What is above the door and below the window?",
+     "ar": "إيه اللي فوق الباب وتحت الشباك؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "A clock above the door, a picture on the wall, and a box below the window.",
+     "ar": "ساعة فوق الباب، وصورة على الحيطة، وصندوق تحت الشباك.",
+     "bank": "u42-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Is there a light over the table outside, between the door and the tree?",
+     "ar": "فيه نور فوق الطاولة بره، بين الباب والشجرة؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes, and the cat is under the table with a small chair.",
+     "ar": "أيوه، والقطة تحت الطاولة مع كرسي صغير.",
+     "bank": "u42-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Can I come without my car? Do you wait for me at the door?",
+     "ar": "أقدر أجي من غير عربيتي؟ بتستناني عند الباب؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "Come by bus: go up the street, then down to the mosque. I wait for you at seven o'clock.",
+     "ar": "تعالى بالأتوبيس: اطلع الشارع، وبعدين انزل ناحية الجامع. هستناك الساعة سبعة.",
+     "bank": "u42-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Is there a park in front of the flat, far from the city centre?",
+     "ar": "فيه جنينة قدام الشقة، بعيدة عن وسط البلد؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "No, it is about two kilometres from the centre. I have a key for the door, and I talk about the flat every day.",
+     "ar": "لأ، على بعد حوالي كيلومترين من الوسط. معايا مفتاح الباب، وبحكي عن الشقة كل يوم.",
+     "bank": "u42-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u43",
+   "unit": 43,
+   "place": "أسباب واختيارات",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Why are you tired?",
+     "ar": "إنت تعبان ليه؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "Because I walked across the city and through the market.",
+     "ar": "علشان مشيت عبر المدينة ومن خلال السوق.",
+     "bank": "u43-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Did you go around the old mosque too?",
+     "ar": "لفيت حوالين الجامع القديم كمان؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "Yes, and into the garden, out of the back door, and away from the cars.",
+     "ar": "أيوه، ودخلت الجنينة، وخرجت من الباب اللي ورا، وبعدت عن العربيات.",
+     "bank": "u43-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "Do you want tea or coffee?",
+     "ar": "عايز شاي ولا قهوة؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "Just tea, please, and a little sugar too.",
+     "ar": "شاي بس لو سمحت، وشوية سكر كمان.",
+     "bank": "u43-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "I am quite hungry also. Are you still tired?",
+     "ar": "أنا جعان شوية كمان. إنت لسه تعبان؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes, but I really like this cafe, so let's eat together.",
+     "ar": "أيوه، بس أنا بحب الكافيه ده بجد، فيلا ناكل مع بعض.",
+     "bank": "u43-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "If you want, we go out of the house and sit outside.",
+     "ar": "لو عايز، نخرج من البيت ونقعد بره."
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "Yes, and take your jacket off. It is very hot.",
+     "ar": "أيوه، واقلع الجاكيت. الجو حر أوي.",
+     "bank": "u43-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Do you go out every day? Is the market busy because of the people?",
+     "ar": "بتخرج كل يوم؟ السوق زحمة بسبب الناس؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "Yes, because of the people and the cars. I stay out of the market, and I go home.",
+     "ar": "أيوه، بسبب الناس والعربيات. بفضل بعيد عن السوق، وبروح البيت.",
+     "bank": "u43-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u44",
+   "unit": 44,
+   "place": "مشكلة وحلها — مشروع الكورس",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "Do you have an idea for the course project?",
+     "ar": "عندك فكرة لمشروع الكورس؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "Yes, I have an idea, but I have a problem.",
+     "ar": "أيوه، عندي فكرة، بس عندي مشكلة.",
+     "bank": "u44-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "What is the reason?",
+     "ar": "السبب إيه؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "I do not have all the information about the course, and I do not understand the situation.",
+     "ar": "معايايش كل المعلومات عن الكورس، ومش فاهم الموقف.",
+     "bank": "u44-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "I have a piece of information for you: the project is in a pair, and every detail is on this paper.",
+     "ar": "عندي معلومة ليك: المشروع في جوز، وكل تفصيلة على الورقة دي."
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "A pair? Then every member needs a partner, and that is a fact.",
+     "ar": "جوز؟ يبقى كل عضو محتاج شريك، ودي حقيقة.",
+     "bank": "u44-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "What is the difference between this course and the other one?",
+     "ar": "الفرق إيه بين الكورس ده والتاني؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "The difference is in the style of the writing, and that is my point.",
+     "ar": "الفرق في أسلوب الكتابة، ودي وجهة نظري.",
+     "bank": "u44-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "What part of the project is difficult?",
+     "ar": "أنهي جزء في المشروع صعب؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "The last part is difficult, and this thing is a problem for me.",
+     "ar": "الجزء الأخير صعب، والحاجة دي مشكلة ليا.",
+     "bank": "u44-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "The world is big and life is short. Do you have another idea?",
+     "ar": "العالم كبير والحياة قصيرة. عندك فكرة تانية؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "Yes, this event is a small thing in my life, so we start today.",
+     "ar": "أيوه، الحدث ده حاجة صغيرة في حياتي، فيلا نبدأ النهاردة.",
+     "bank": "u44-06"
+    }
+   ]
+  },
+  {
+   "id": "conv-u45",
+   "unit": 45,
+   "place": "رأي ونصيحة",
+   "lines": [
+    {
+     "n": 1,
+     "who": "a",
+     "en": "You look happy. What is the news?",
+     "ar": "شكلك مبسوط. الأخبار إيه؟"
+    },
+    {
+     "n": 1,
+     "who": "b",
+     "en": "The news is good: I read a blog about online shopping.",
+     "ar": "الخبر حلو: قرأت بلوج عن التسوق الأونلاين.",
+     "bank": "u45-01"
+    },
+    {
+     "n": 2,
+     "who": "a",
+     "en": "Do you buy things online?",
+     "ar": "بتشتري حاجات أونلاين؟"
+    },
+    {
+     "n": 2,
+     "who": "b",
+     "en": "I watch TV, read a blog and do online shopping. It is my interest.",
+     "ar": "بتفرج على التليفزيون، وبقرأ بلوج، وبتسوق أونلاين. ده اهتمامي.",
+     "bank": "u45-02"
+    },
+    {
+     "n": 3,
+     "who": "a",
+     "en": "What is your opinion?",
+     "ar": "رأيك إيه؟"
+    },
+    {
+     "n": 3,
+     "who": "b",
+     "en": "In my opinion, this is a new way, however the price is not good.",
+     "ar": "في رأيي، دي طريقة جديدة، لكن السعر مش كويس.",
+     "bank": "u45-03"
+    },
+    {
+     "n": 4,
+     "who": "a",
+     "en": "Do you have any advice for me?",
+     "ar": "عندك نصيحة ليا؟"
+    },
+    {
+     "n": 4,
+     "who": "b",
+     "en": "Yes, I have a lot of advice: read the statement before you buy, and look at the type of the object.",
+     "ar": "أيوه، عندي نصايح كتير: اقرأ الإفادة قبل ما تشتري، وبص على نوع الشيء.",
+     "bank": "u45-04"
+    },
+    {
+     "n": 5,
+     "who": "a",
+     "en": "Is this activity good? Is it your main interest?",
+     "ar": "النشاط ده كويس؟ ده اهتمامك الأساسي؟"
+    },
+    {
+     "n": 5,
+     "who": "b",
+     "en": "This activity is good, and the reader can learn well. My interest is new.",
+     "ar": "النشاط ده كويس، والقارئ يقدر يتعلم كويس. واهتمامي جديد.",
+     "bank": "u45-05"
+    },
+    {
+     "n": 6,
+     "who": "a",
+     "en": "Do you have a model of this? What is your next action?",
+     "ar": "عندك موديل منه؟ تصرفك الجاي إيه؟"
+    },
+    {
+     "n": 6,
+     "who": "b",
+     "en": "I have a model, and the visitor has a lot of questions. My next action is simple.",
+     "ar": "عندي موديل، والزائر عنده أسئلة كتير. وتصرفي الجاي بسيط.",
+     "bank": "u45-06"
+    }
+   ]
+  }
+ ]
+}
