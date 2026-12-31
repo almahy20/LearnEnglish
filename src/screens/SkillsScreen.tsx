@@ -8,15 +8,16 @@ import {
   Lock,
   MessageSquare,
   PenLine,
+  Sparkles,
   Volume2,
   Zap,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
-import { loadBookLessons, loadTalkLib, loadTitles, loadRef } from '@/lib/dataLoader';
-import { isBookMode, type RawBookLesson } from '@/lib/contentFilter';
+import { loadBookLessons, loadBusuu, loadTalkLib, loadTitles, loadRef } from '@/lib/dataLoader';
+import { isBookMode, isBusuuMode, type RawBookLesson } from '@/lib/contentFilter';
 import { toArabicDigits } from '@/lib/srs';
 import { PageHeader } from '@/components/ui/PageHeader';
-import type { BookLesson, TalkLibTopic } from '@/types';
+import type { BookLesson, BusuuData, TalkLibTopic } from '@/types';
 
 const BOOK_TRACKS = [
   { key: 'zero', title: 'التعلم من الصفر', icon: Zap, tone: 'bg-[var(--amber-soft)] text-[var(--amber)]' },
@@ -30,12 +31,17 @@ const BOOK_TRACKS = [
 export function SkillsScreen() {
   const { state, units, navParams, navigate } = useApp();
   const book = isBookMode(state.workMode);
+  const busuu = isBusuuMode(state.workMode);
 
   const [lessons, setLessons] = useState<Record<string, BookLesson>>({});
   const [titles, setTitles] = useState<Record<string, string>>({});
   const [talkTopics, setTalkTopics] = useState<TalkLibTopic[]>([]);
   const [refCounts, setRefCounts] = useState({ irregular: 0, preps: 0 });
+  const [busuuData, setBusuuData] = useState<BusuuData | null>(null);
   const [selectedCourse, setSelectedCourse] = useState<string | null>(navParams.course || null);
+  const [selectedChapter, setSelectedChapter] = useState<number | null>(null);
+  // صفحات مستقلة داخل وضع المنصة (بدل حشر الوحدات ومكتبة المحادثات في شاشة واحدة)
+  const [platformView, setPlatformView] = useState<null | 'units' | 'talk'>(null);
 
   useEffect(() => {
     setSelectedCourse(navParams.course || null);
@@ -43,15 +49,18 @@ export function SkillsScreen() {
 
   useEffect(() => {
     setSelectedCourse(null);
+    setSelectedChapter(null);
+    setPlatformView(null);
   }, [state.workMode]);
 
   useEffect(() => {
-    void Promise.all([loadBookLessons(), loadTitles(), loadTalkLib(), loadRef()]).then(
-      ([bl, ti, tl, rf]) => {
+    void Promise.all([loadBookLessons(), loadTitles(), loadTalkLib(), loadRef(), loadBusuu()]).then(
+      ([bl, ti, tl, rf, bu]) => {
         setLessons(bl);
         setTitles(ti);
         setTalkTopics(tl);
         setRefCounts({ irregular: rf.irregular?.length || 0, preps: rf.preps?.length || 0 });
+        setBusuuData(bu);
       }
     );
   }, []);
@@ -220,9 +229,252 @@ export function SkillsScreen() {
     );
   }
 
+  /* ── Busuu Mode Main View (37 chapters × 319 lessons, level A1) ────────── */
+  if (busuu) {
+    const chapters = busuuData?.chapters || [];
+    const totalLessons = chapters.reduce((a, c) => a + c.lessons.length, 0);
+    const doneLessons = chapters.reduce(
+      (a, c) => a + c.lessons.filter((l) => state.lessons[`busuu:${l.id}`]?.done).length,
+      0
+    );
+    const overallPct = Math.round((doneLessons / Math.max(1, totalLessons)) * 100);
+
+    /* ── صفحة دروس الفصل ──────────────────────────────────────────────────── */
+    if (selectedChapter != null) {
+      const ch = chapters.find((c) => c.n === selectedChapter);
+      if (ch) {
+        return (
+          <div className="flex flex-col gap-4">
+            <PageHeader
+              onBack={() => setSelectedChapter(null)}
+              title={`فصل ${toArabicDigits(ch.n)} · ${ch.titleAr || ch.titleEn}`}
+              subtitle={`${toArabicDigits(ch.lessons.length)} درس · شرح + اختيار + ترتيب + توصيل + نطق`}
+              icon={Layers}
+            />
+
+            <div className="stagger flex flex-col gap-3">
+              {ch.lessons.map((l, index) => {
+                const key = `busuu:${l.id}`;
+                const isDone = !!state.lessons[key]?.done;
+                const prevDone = index === 0 ? true : !!state.lessons[`busuu:${ch.lessons[index - 1].id}`]?.done;
+                const unlocked = isDone || prevDone;
+
+                if (!unlocked) {
+                  return (
+                    <div key={key} className="card-le flex items-center gap-3 p-4 opacity-70">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-2)] text-[var(--text-subtle)]">
+                        <Lock className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-extrabold text-[var(--text-muted)]">
+                          {l.titleAr || l.titleEn}
+                        </div>
+                        <div className="mt-0.5 text-[11px] font-semibold text-[var(--text-subtle)]">
+                          مقفول · خلّص الدرس السابق عشان يفتح
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => navigate('lesson', { lessonId: key })}
+                    className="card-le card-hover flex items-center justify-between gap-3 p-4 text-right hover:border-[var(--brand)]/40"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold ${
+                          isDone ? 'bg-[var(--mint-soft)] text-[var(--mint)]' : 'bg-[var(--brand-soft)] text-[var(--brand)]'
+                        }`}
+                      >
+                        {isDone ? <CheckCircle2 className="h-5 w-5" /> : toArabicDigits(l.n)}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-extrabold text-[var(--text)]">{l.titleAr || l.titleEn}</div>
+                        <div className="mt-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
+                          {toArabicDigits(l.words.length)} كلمة · {toArabicDigits(l.cards.length)} بطاقة
+                        </div>
+                      </div>
+                    </div>
+                    <ChevronLeft className="h-5 w-5 shrink-0 text-[var(--text-subtle)]" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      }
+    }
+
+    return (
+      <div className="flex flex-col gap-5">
+        <PageHeader
+          title="مسارات بوسو"
+          eyebrow="منهج بوسو A1"
+          icon={Sparkles}
+          subtitle={`بوسو A1 (٣٧ فصل) · ${toArabicDigits(totalLessons)} درس · بطاقات تفاعلية بكلماتها واختباراتها وألعابها`}
+        />
+
+        <section className="card-le p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="inline-block rounded-full bg-[var(--brand-soft)] px-3 py-0.5 text-[11px] font-extrabold text-[var(--brand)]">
+                مسارك الحالي
+              </span>
+              <h2 className="mt-2 text-lg font-extrabold text-[var(--text)]">تقدمك في بوسو</h2>
+              <p className="mt-0.5 text-xs font-semibold text-[var(--text-muted)]">
+                {toArabicDigits(doneLessons)} من {toArabicDigits(totalLessons)} درس
+              </p>
+            </div>
+            <span className="text-2xl font-extrabold text-[var(--brand)]">{toArabicDigits(overallPct)}%</span>
+          </div>
+          <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
+            <div className="hero-gradient h-full rounded-full transition-all duration-500" style={{ width: `${Math.max(4, overallPct)}%` }} />
+          </div>
+        </section>
+
+        <div className="stagger flex flex-col gap-3">
+          {chapters.map((ch) => {
+            const done = ch.lessons.filter((l) => state.lessons[`busuu:${l.id}`]?.done).length;
+            const pct = ch.lessons.length ? Math.round((done / ch.lessons.length) * 100) : 0;
+            return (
+              <button
+                key={ch.n}
+                type="button"
+                onClick={() => setSelectedChapter(ch.n)}
+                className="card-le card-hover flex items-center justify-between gap-4 p-4 text-right hover:border-[var(--brand)]/40"
+              >
+                <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand-soft)] text-sm font-extrabold text-[var(--brand)]">
+                    {toArabicDigits(ch.n)}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-extrabold text-[var(--text)]">{ch.titleAr || ch.titleEn}</div>
+                    <div className="mt-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
+                      {toArabicDigits(ch.lessons.length)} درس · أنجزت {toArabicDigits(done)}
+                    </div>
+                    <div className="mt-0.5 truncate font-latin text-[10px] font-semibold text-[var(--text-subtle)]" dir="ltr">
+                      {ch.titleEn}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-2.5">
+                  <div className="h-2 w-16 overflow-hidden rounded-full bg-[var(--surface-2)] sm:w-20">
+                    <div className="h-full rounded-full bg-[var(--brand)]" style={{ width: `${Math.max(pct, done > 0 ? 10 : 4)}%` }} />
+                  </div>
+                  <ChevronLeft className="h-4 w-4 text-[var(--text-subtle)]" />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
   /* ── Platform Mode Main View (45 units ucontent + Talk Library + Ref) ──── */
   const doneUnits = units.filter((u) => state.lessons[`unit:${u.id}`]?.done).length;
   const unitPct = Math.round((doneUnits / Math.max(1, units.length || 45)) * 100);
+
+  /* ── صفحة الوحدات مستقلة (بدل حشر ٤٥ وحدة في الشاشة الرئيسية) ──────────── */
+  if (platformView === 'units') {
+    return (
+      <div className="flex flex-col gap-5">
+        <PageHeader
+          onBack={() => setPlatformView(null)}
+          title="الوحدات"
+          eyebrow="منهج المنصة"
+          icon={Layers}
+          subtitle={`${toArabicDigits(units.length)} وحدة تفاعلية · قواعد + استماع + قراءة + كتابة + نطق + تحدث`}
+        />
+        <div className="stagger flex flex-col gap-2.5">
+          {units.map((u, index) => {
+            const done = !!state.lessons[`unit:${u.id}`]?.done;
+            const prevDone = index === 0 ? true : !!state.lessons[`unit:${units[index - 1].id}`]?.done;
+            const unlocked = done || prevDone;
+
+            if (!unlocked) {
+              return (
+                <div key={u.id} className="card-le flex items-center gap-3 p-4 opacity-70">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-2)] text-[var(--text-subtle)]">
+                    <Lock className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-extrabold text-[var(--text-muted)]">{u.title}</div>
+                    <div className="mt-0.5 text-[11px] font-semibold text-[var(--text-subtle)]">
+                      مقفول · نجّح في اختبار الوحدة السابقة عشان يفتح
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+
+            return (
+              <button
+                key={u.id}
+                type="button"
+                onClick={() => navigate('lesson', { lessonId: `unit:${u.id}` })}
+                className="card-le card-hover flex items-center justify-between gap-3 p-4 text-right hover:border-[var(--brand)]/40"
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold ${
+                      done ? 'bg-[var(--mint-soft)] text-[var(--mint)]' : 'bg-[var(--brand-soft)] text-[var(--brand)]'
+                    }`}
+                  >
+                    {done ? <CheckCircle2 className="h-5 w-5" /> : toArabicDigits(u.n)}
+                  </div>
+                  <div>
+                    <div className="text-sm font-extrabold text-[var(--text)]">{u.title}</div>
+                    <div className="text-[11px] font-semibold text-[var(--text-muted)]">
+                      {toArabicDigits(u.size)} كلمة · قواعد + استماع + قراءة + كتابة + نطق + تحدث
+                    </div>
+                  </div>
+                </div>
+                <ChevronLeft className="h-4 w-4 shrink-0 text-[var(--text-subtle)]" />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  /* ── صفحة مكتبة المحادثات مستقلة ────────────────────────────────────────── */
+  if (platformView === 'talk') {
+    return (
+      <div className="flex flex-col gap-5">
+        <PageHeader
+          onBack={() => setPlatformView(null)}
+          title="مكتبة المحادثات"
+          eyebrow="تحدث"
+          icon={MessageSquare}
+          subtitle={`${toArabicDigits(talkTopics.length)} موضوع محادثة تفاعلي · اضغط أي موضوع للتدريب`}
+        />
+        <div className="stagger grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          {talkTopics.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => navigate('lesson', { lessonId: `talk:${t.id}` })}
+              className="card-le card-hover flex items-center gap-2.5 p-3 text-right hover:border-[var(--brand)]/40"
+            >
+              <MessageSquare className="h-4 w-4 shrink-0 text-[var(--brand)]" />
+              <div className="min-w-0">
+                <div className="truncate text-xs font-extrabold text-[var(--text)]">{t.titleAr}</div>
+                <div className="truncate font-latin text-[10px] font-semibold text-[var(--text-subtle)]" dir="ltr">
+                  {t.titleEn}
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -281,87 +533,47 @@ export function SkillsScreen() {
         </button>
       </section>
 
-      {/* Platform Talk Library (12 topics from talklib.json + topicq.json) */}
-      {talkTopics.length > 0 && (
-        <section>
-          <h2 className="mb-3 text-base font-extrabold text-[var(--text)]">
-            مكتبة المحادثات ({toArabicDigits(talkTopics.length)} موضوع)
-          </h2>
-          <div className="stagger grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-            {talkTopics.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => navigate('lesson', { lessonId: `talk:${t.id}` })}
-                className="card-le card-hover flex items-center gap-2.5 p-3 text-right hover:border-[var(--brand)]/40"
-              >
-                <MessageSquare className="h-4 w-4 shrink-0 text-[var(--brand)]" />
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-extrabold text-[var(--text)]">{t.titleAr}</div>
-                  <div className="truncate font-latin text-[10px] font-semibold text-[var(--text-subtle)]" dir="ltr">
-                    {t.titleEn}
-                  </div>
-                </div>
-              </button>
-            ))}
+      {/* مداخل مستقلة للوحدات ومكتبة المحادثات (بدل الحشر في نفس الشاشة) */}
+      <section className="stagger flex flex-col gap-3">
+        <button
+          type="button"
+          onClick={() => setPlatformView('units')}
+          className="card-le card-hover flex items-center justify-between gap-4 p-4 text-right hover:border-[var(--brand)]/40"
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-3.5">
+            <div className="bg-[var(--brand-soft)] text-[var(--brand)] flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
+              <Layers className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-sm font-extrabold text-[var(--text)]">الوحدات التفاعلية</div>
+              <div className="mt-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
+                {toArabicDigits(units.length)} وحدة · أنجزت {toArabicDigits(doneUnits)}
+              </div>
+            </div>
           </div>
-        </section>
-      )}
+          <ChevronLeft className="h-4 w-4 shrink-0 text-[var(--text-subtle)]" />
+        </button>
 
-      {/* 45 Platform Units */}
-      <section>
-        <h2 className="mb-3 text-base font-extrabold text-[var(--text)]">
-          الوحدات ({toArabicDigits(units.length)})
-        </h2>
-        <div className="stagger flex flex-col gap-2.5">
-          {units.map((u, index) => {
-            const done = !!state.lessons[`unit:${u.id}`]?.done;
-            const prevDone = index === 0 ? true : !!state.lessons[`unit:${units[index - 1].id}`]?.done;
-            const unlocked = done || prevDone;
-
-            if (!unlocked) {
-              return (
-                <div key={u.id} className="card-le flex items-center gap-3 p-4 opacity-70">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-2)] text-[var(--text-subtle)]">
-                    <Lock className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-extrabold text-[var(--text-muted)]">{u.title}</div>
-                    <div className="mt-0.5 text-[11px] font-semibold text-[var(--text-subtle)]">
-                      مقفول · نجّح في اختبار الوحدة السابقة عشان يفتح
-                    </div>
-                  </div>
+        {talkTopics.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setPlatformView('talk')}
+            className="card-le card-hover flex items-center justify-between gap-4 p-4 text-right hover:border-[var(--brand)]/40"
+          >
+            <div className="flex min-w-0 flex-1 items-center gap-3.5">
+              <div className="bg-[var(--rose-soft)] text-[var(--rose)] flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
+                <MessageSquare className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-extrabold text-[var(--text)]">مكتبة المحادثات</div>
+                <div className="mt-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
+                  {toArabicDigits(talkTopics.length)} موضوع محادثة تفاعلي
                 </div>
-              );
-            }
-
-            return (
-              <button
-                key={u.id}
-                type="button"
-                onClick={() => navigate('lesson', { lessonId: `unit:${u.id}` })}
-                className="card-le card-hover flex items-center justify-between gap-3 p-4 text-right hover:border-[var(--brand)]/40"
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold ${
-                      done ? 'bg-[var(--mint-soft)] text-[var(--mint)]' : 'bg-[var(--brand-soft)] text-[var(--brand)]'
-                    }`}
-                  >
-                    {done ? <CheckCircle2 className="h-5 w-5" /> : toArabicDigits(u.n)}
-                  </div>
-                  <div>
-                    <div className="text-sm font-extrabold text-[var(--text)]">{u.title}</div>
-                    <div className="text-[11px] font-semibold text-[var(--text-muted)]">
-                      {toArabicDigits(u.size)} كلمة · قواعد + استماع + قراءة + كتابة + نطق + تحدث
-                    </div>
-                  </div>
-                </div>
-                <ChevronLeft className="h-4 w-4 shrink-0 text-[var(--text-subtle)]" />
-              </button>
-            );
-          })}
-        </div>
+              </div>
+            </div>
+            <ChevronLeft className="h-4 w-4 shrink-0 text-[var(--text-subtle)]" />
+          </button>
+        )}
       </section>
     </div>
   );

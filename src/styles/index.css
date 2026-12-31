@@ -229,11 +229,20 @@ body,
 
 /* خلفية الصفحة — تدرّجات هادئة بهوية المنصة */
 .app-backdrop {
+  position: relative;
+}
+/* طبقة ثابتة بالنسبة للنافذة بدل background-attachment: fixed
+   لأن الأخير بيقيّد مسار الاسكرول السريع على الموبايل وبيسبب اهتزاز وإعادة رسم العناصر أثناء التمرير */
+.app-backdrop::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image:
     radial-gradient(52rem 26rem at 100% -8%, var(--backdrop-1), transparent 62%),
     radial-gradient(44rem 22rem at 0% 0%, var(--backdrop-2), transparent 58%);
   background-repeat: no-repeat;
-  background-attachment: fixed;
 }
 
 /* عنوان قسم موحّد */
@@ -336,22 +345,24 @@ body,
   100% { opacity: 1; transform: scale(1); }
 }
 
-/* انتقال الصفحات — يُعاد تشغيله عند كل تنقّل */
+/* انتقال الصفحات — يُعاد تشغيله عند كل تنقّل
+   fill-mode: backwards بدل both عشان الطبقة المدمجة (transform) تتحرّر بعد انتهاء الحركة،
+   وهو اللي بيخلّي الاسكرول أنعم بدل ما كل عنصر يفضل طبقة كومبوزيت دائمة */
 .animate-page {
-  animation: fadeInUp 0.32s ease-out both;
+  animation: fadeInUp 0.32s ease-out backwards;
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.3s ease-out both;
+  animation: fadeIn 0.3s ease-out backwards;
 }
 
 .animate-pop-out {
-  animation: popOut 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: popOut 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* ظهور متتابع للعناصر داخل الحاوية (stagger) */
 .stagger > * {
-  animation: fadeInUp 0.36s ease-out both;
+  animation: fadeInUp 0.36s ease-out backwards;
 }
 .stagger > *:nth-child(1) { animation-delay: 0.02s; }
 .stagger > *:nth-child(2) { animation-delay: 0.06s; }
@@ -395,6 +406,21 @@ body,
   100% { opacity: 0; transform: scale(1.9); }
 }
 .animate-burst-ring { animation: burstRing 0.6s ease-out both; }
+
+@keyframes burstPop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(-12deg); }
+  45% { opacity: 1; transform: translate(-50%, -50%) scale(1.14) rotate(3deg); }
+  70% { transform: translate(-50%, -50%) scale(0.97) rotate(-1deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+}
+.animate-burst-pop { animation: burstPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes burstShoot {
+  0% { opacity: 1; transform: rotate(var(--a, 0deg)) translateY(-8px) scale(0.4); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a, 0deg)) translateY(-88px) scale(1.05); }
+}
+.animate-burst-shoot { animation: burstShoot 0.62s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 /* ── الألعاب: قلب الكروت 3D والضربات والكومبو ──────────────────────────────── */
 .card-3d {

@@ -33,6 +33,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        // معالج إشعارات الخلفية (push + notificationclick) يُحمّل جوه الـservice worker
+        importScripts: ['push-sw.js'],
         runtimeCaching: [
           {
             urlPattern: /\/data\/.*\.json$/,

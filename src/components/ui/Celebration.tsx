@@ -31,8 +31,8 @@ function buildConfetti(): Piece[] {
 function BurstOverlay() {
   const dots = useMemo(
     () =>
-      Array.from({ length: 12 }, (_, i) => ({
-        angle: (360 / 12) * i,
+      Array.from({ length: 14 }, (_, i) => ({
+        angle: (360 / 14) * i,
         color: COLORS[i % COLORS.length],
       })),
     []
@@ -48,14 +48,21 @@ function BurstOverlay() {
         {dots.map((d, i) => (
           <span
             key={i}
-            className="animate-burst-ring absolute left-1/2 top-1/2 h-2.5 w-2.5 rounded-full"
-            style={{
-              background: d.color,
-              transform: `rotate(${d.angle}deg) translateY(-72px)`,
-              animationDelay: `${i * 0.012}s`,
-            }}
+            className="animate-burst-shoot absolute left-1/2 top-1/2 h-2.5 w-2.5 rounded-full"
+            style={
+              {
+                background: d.color,
+                '--a': `${d.angle}deg`,
+                animationDelay: `${i * 0.012}s`,
+              } as CSSProperties
+            }
           />
         ))}
+        <div className="animate-burst-pop absolute left-1/2 top-1/2 flex h-20 w-20 items-center justify-center rounded-full bg-[var(--mint)] shadow-[0_0_44px_rgba(22,163,119,0.65)]">
+          <svg viewBox="0 0 24 24" className="h-11 w-11" fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 12.5l5 5L20 6.5" />
+          </svg>
+        </div>
       </div>
     </div>
   );

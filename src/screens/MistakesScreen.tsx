@@ -6,6 +6,7 @@ import { extractAllBookWords } from '@/lib/contentFilter';
 import { softMatchAnswer, toArabicDigits } from '@/lib/srs';
 import { speakEnglish } from '@/lib/audio';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { MicButton } from '@/components/ui/MicButton';
 import type { BookLesson, ZeroImgData } from '@/types';
 
 interface WordInfo {
@@ -255,9 +256,10 @@ export function MistakesScreen() {
                 className="mt-6 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-4 py-3.5 text-center font-latin text-lg font-bold text-[var(--text)] outline-none focus:border-[var(--brand)]"
               />
               <div className="mt-4 flex gap-2">
-                <button type="button" onClick={checkTyped} className="btn-brand btn-shine flex-1 py-3.5 text-sm">
+                <button type="button" disabled={!typed.trim()} onClick={checkTyped} className="btn-brand btn-shine flex-1 py-3.5 text-sm disabled:opacity-60">
                   تحقّق
                 </button>
+                <MicButton onTranscript={(text) => setTyped((prev) => (prev ? `${prev} ${text}` : text))} />
                 <button
                   type="button"
                   onClick={() => speakEnglish(expected)}

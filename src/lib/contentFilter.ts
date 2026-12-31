@@ -1,4 +1,13 @@
-import type { BookLesson, UnitItem, UnitSentence, UnitSentenceGroup, WordItem, WorkMode, ZeroImgData } from '@/types';
+import type {
+  BookLesson,
+  BusuuData,
+  UnitItem,
+  UnitSentence,
+  UnitSentenceGroup,
+  WordItem,
+  WorkMode,
+  ZeroImgData,
+} from '@/types';
 
 /**
  * Exact legacy data separation matching app.js:
@@ -321,4 +330,84 @@ export function extractBookQuizItems(
 
 export function isBookMode(mode: WorkMode): boolean {
   return mode === 'book';
+}
+
+export function isBusuuMode(mode: WorkMode): boolean {
+  return mode === 'busuu';
+}
+
+/* ── Busuu Source Extractors (third content source, level A1) ──────────────── */
+
+export function extractBusuuWords(busuu: BusuuData | null): { flat: EnhancedWordItem[]; groups: WordGroup[] } {
+  if (!busuu) return { flat: [], groups: [] };
+  const flat: EnhancedWordItem[] = [];
+  const groups: WordGroup[] = [];
+
+  for (const ch of busuu.chapters) {
+    for (const l of ch.lessons) {
+      if (!l.words.length) continue;
+      const label = l.titleAr || l.titleEn || `درس ${l.n}`;
+      const items: EnhancedWordItem[] = l.words.map((w) => ({
+        id: w.id,
+        t: 'busuu',
+        ta: `فصل ${ch.n} · ${ch.titleAr || ch.titleEn} · ${label}`,
+        en: w.en,
+        ar: w.ar,
+        img: w.img,
+        imgFit: 'cover',
+        ep: l.id,
+        epNum: l.n,
+      }));
+      flat.push(...items);
+      groups.push({
+        key: `busuu:${l.id}`,
+        title: `فصل ${ch.n} · ${label}`,
+        order: ch.n * 1000 + l.n,
+        items,
+      });
+    }
+  }
+  return { flat, groups };
+}
+
+export function extractBusuuSentenceGroups(busuu: BusuuData | null, lessonIds?: Set<string>): ModeSentenceGroup[] {
+  if (!busuu) return [];
+  const out: ModeSentenceGroup[] = [];
+  let idx = 0;
+  for (const ch of busuu.chapters) {
+    const sentences: UnitSentence[] = [];
+    for (const l of ch.lessons) {
+      if (lessonIds && !lessonIds.has(l.id)) continue;
+      for (const c of l.cards) {
+        if (c.t === 'order' && c.tokens.length >= 2) {
+          sentences.push({ id: `bu-${l.id}-${idx++}`, en: c.tokens.join(' '), ar: c.textAr || '' });
+        }
+      }
+    }
+    if (sentences.length) {
+      out.push({
+        key: `busuu-ch-${ch.n}`,
+        label: `فصل ${ch.n} · ${ch.titleAr || ch.titleEn}`,
+        count: sentences.length,
+        sentences,
+      });
+    }
+  }
+  return out;
+}
+
+export function extractBusuuQuizItems(busuu: BusuuData | null, lessonIds?: Set<string>): GrammarQuizItem[] {
+  if (!busuu) return [];
+  const out: GrammarQuizItem[] = [];
+  for (const ch of busuu.chapters) {
+    for (const l of ch.lessons) {
+      if (lessonIds && !lessonIds.has(l.id)) continue;
+      for (const c of l.cards) {
+        if (c.t === 'mcq' && c.options.length >= 2 && c.options.includes(c.answer)) {
+          out.push({ q: c.q, opts: c.options, a: c.options.indexOf(c.answer), why: c.whyAr || c.why });
+        }
+      }
+    }
+  }
+  return out;
 }

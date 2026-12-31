@@ -1,6 +1,7 @@
 import type {
   BookLesson,
   BookVideo,
+  BusuuData,
   ReadingQuestion,
   TalkLibTopic,
   UnitItem,
@@ -40,6 +41,7 @@ export const loadReadingQuestions = () => loadJson<Record<string, ReadingQuestio
 export const loadZeroImages = () => loadJson<ZeroImgData>('zeroimg.json');
 export const loadRef = () =>
   loadJson<{ irregular: Array<{ b: string; p: string; pp: string; ar: string }>; preps: Array<Record<string, string>> }>('ref.json');
+export const loadBusuu = () => loadJson<BusuuData>('busuu.json');
 
 export function resolveImgPath(rel?: string): string | undefined {
   if (!rel) return undefined;

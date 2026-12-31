@@ -189,8 +189,8 @@ export async function toggleSessionReady(quizId: string, ready: boolean): Promis
 export async function beginRoomSession(quizId: string): Promise<{ quiz?: RoomQuiz; error?: string }> {
   const { data, error } = await supabase.rpc('begin_room_session', { p_quiz_id: quizId });
   if (error) {
-    if (error.message.includes('need_at_least_two_players')) {
-      return { error: 'لازم ٢ أعضاء على الأقل يضغطوا «أنا جاهز» عشان الجلسة تبدأ!' };
+    if (error.message.includes('no_ready_players') || error.message.includes('need_at_least_two_players')) {
+      return { error: 'محتاج عضو واحد على الأقل يضغط «أنا جاهز» الأول عشان الجلسة تبدأ!' };
     }
     return { error: error.message };
   }

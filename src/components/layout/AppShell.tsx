@@ -43,13 +43,17 @@ const DESKTOP_NAV: NavItem[] = [
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { route, navigate, state, user } = useApp();
+  const { route, navigate, state, user, immersive } = useApp();
 
   const activeKey: RouteKey = route === 'lesson' ? 'skills' : route === 'game' ? 'play' : route;
   const initial = (state.displayName?.trim()?.[0] || user?.email?.[0] || 'L').toUpperCase();
 
   return (
-    <div className="relative min-h-screen text-[var(--text)] lg:flex">
+    <div
+      className={`relative text-[var(--text)] lg:flex ${
+        immersive ? 'h-[100dvh] overflow-hidden' : 'min-h-screen'
+      }`}
+    >
       {/* خلفية الأورورا المتحركة بهوية المنصة */}
       <Aurora className="fixed inset-0 z-0" />
 
@@ -119,24 +123,36 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="relative z-10 flex min-h-screen flex-1 flex-col">
+      <div
+        className={`relative z-10 flex flex-1 flex-col ${
+          immersive ? 'h-full min-h-0 overflow-hidden' : 'min-h-screen'
+        }`}
+      >
         {/* Mobile top app bar */}
-        <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--glass-strong)] backdrop-blur-xl lg:hidden">
-          <div className="mx-auto flex max-w-md items-center justify-between gap-3 px-4 py-2.5 sm:max-w-xl">
-            <Logo size="sm" />
-            <button
-              type="button"
-              onClick={() => navigate('settings')}
-              className="hero-gradient flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold text-white ring-2 ring-white/25 transition-transform active:scale-95"
-              aria-label="الحساب والإعدادات"
-            >
-              {initial}
-            </button>
-          </div>
-        </header>
+        {!immersive && (
+          <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--glass-strong)] lg:hidden">
+            <div className="mx-auto flex max-w-md items-center justify-between gap-3 px-4 py-2.5 sm:max-w-xl">
+              <button
+                type="button"
+                onClick={() => navigate('settings')}
+                className="hero-gradient flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold text-white ring-2 ring-white/25 transition-transform active:scale-95"
+                aria-label="الحساب والإعدادات"
+              >
+                {initial}
+              </button>
+              <Logo size="sm" />
+            </div>
+          </header>
+        )}
 
-        <main className="app-backdrop mx-auto w-full max-w-md flex-1 px-4 pt-5 pb-28 sm:max-w-xl md:max-w-2xl lg:max-w-4xl lg:px-8 lg:pt-8 lg:pb-12">
-          <div key={route} className="animate-page">
+        <main
+          className={
+            immersive
+              ? 'flex min-h-0 flex-1 flex-col overflow-hidden lg:mx-auto lg:w-full lg:max-w-3xl'
+              : 'app-backdrop mx-auto w-full max-w-md flex-1 px-4 pt-5 pb-28 sm:max-w-xl md:max-w-2xl lg:max-w-4xl lg:px-8 lg:pt-8 lg:pb-12'
+          }
+        >
+          <div key={route} className={immersive ? 'flex min-h-0 flex-1 flex-col' : 'animate-page'}>
             {children}
           </div>
         </main>
@@ -144,7 +160,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Mobile Bottom Navigation Bar */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--glass-strong)] backdrop-blur-xl lg:hidden"
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--glass-strong)] lg:hidden ${
+          immersive ? 'hidden' : ''
+        }`}
         style={{ boxShadow: 'var(--shadow-nav)', paddingBottom: 'env(safe-area-inset-bottom)' }}
         aria-label="التنقل الرئيسي"
       >

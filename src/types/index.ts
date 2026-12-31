@@ -1,5 +1,72 @@
 export type ThemeMode = 'light' | 'dark';
-export type WorkMode = 'book' | 'platform';
+export type WorkMode = 'book' | 'platform' | 'busuu';
+
+/* ── Busuu (مصدر المحتوى الثالث — مستوى A1) ────────────────────────────────── */
+export type BusuuCard =
+  | { t: 'teach'; en: string; ar: string; audio?: string; img?: string; video?: string }
+  | {
+      t: 'mcq';
+      q: string;
+      qAr: string;
+      options: string[];
+      answer: string;
+      why?: string;
+      whyAr?: string;
+      say?: string;
+      img?: string;
+      video?: string;
+    }
+  | { t: 'type'; q: string; qAr: string; answer: string; why?: string; say?: string }
+  | { t: 'order'; tokens: string[]; textAr: string; why?: string }
+  | { t: 'match'; pairs: string[][]; textAr?: string; audio?: string }
+  | { t: 'tip'; text: string; textAr: string; examples: string[] }
+  | { t: 'video'; video: string; textAr: string }
+  | { t: 'reading'; text: string; textAr: string; img?: string }
+  | { t: 'write'; prompt: string; promptAr: string; hint?: string; minWords: number; img?: string }
+  | { t: 'speak'; text: string; textAr: string; audio?: string; img?: string };
+
+export interface BusuuWord {
+  id: number;
+  en: string;
+  ar: string;
+  audio?: string;
+  img?: string;
+  video?: string;
+}
+
+export interface BusuuLesson {
+  id: string;
+  n: number;
+  total?: number;
+  lessonNo?: number;
+  kind: string;
+  titleAr: string;
+  titleEn: string;
+  descAr: string;
+  descEn: string;
+  min: number;
+  words: BusuuWord[];
+  cards: BusuuCard[];
+}
+
+export interface BusuuChapter {
+  n: number;
+  titleAr: string;
+  titleEn: string;
+  lessons: BusuuLesson[];
+}
+
+export interface BusuuData {
+  meta: {
+    source: string;
+    interface_language: string;
+    chapters: number;
+    lessons: number;
+    words: number;
+    cards: number;
+  };
+  chapters: BusuuChapter[];
+}
 
 export type RouteKey =
   | 'home'
@@ -224,7 +291,7 @@ export interface RoomQuiz {
   title: string;
   topic: string;
   status: 'lobby' | 'active' | 'finished';
-  source_mode?: 'book' | 'platform';
+  source_mode?: WorkMode;
   course_key?: string | null;
   checkpoint_num?: number;
   selected_skills?: string[];

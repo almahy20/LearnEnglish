@@ -17,13 +17,17 @@ import {
   Zap,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
-import { loadBookLessons, loadTitles, loadUnitContent, loadUnitSentences, loadZeroImages } from '@/lib/dataLoader';
+import { loadBookLessons, loadBusuu, loadTitles, loadUnitContent, loadUnitSentences, loadZeroImages } from '@/lib/dataLoader';
 import {
   extractAllBookWords,
   extractBookQuizItems,
   extractBookSentenceGroups,
+  extractBusuuQuizItems,
+  extractBusuuSentenceGroups,
+  extractBusuuWords,
   formatPlatformSentenceGroups,
   isBookMode,
+  isBusuuMode,
   type GrammarQuizItem,
 } from '@/lib/contentFilter';
 import { PageHeader, SectionTitle } from '@/components/ui/PageHeader';
@@ -41,7 +45,7 @@ import {
   useSession,
 } from '@/components/games/GameKit';
 import { BossEmbers, BossHealthBar, DemonBoss, type BossFx } from '@/components/games/BossArena';
-import type { BookLesson, UnitSentence, WordItem, WorkMode, ZeroImgData } from '@/types';
+import type { BookLesson, BusuuData, UnitSentence, WordItem, WorkMode, ZeroImgData } from '@/types';
 
 type GameKey = 'match' | 'rain' | 'boss' | 'pairs' | 'missing' | 'gq' | 'listen' | 'ord' | 'ss' | 'sg';
 
@@ -64,26 +68,32 @@ const SKILL_GAMES: Array<{ key: GameKey; title: string; desc: string; icon: type
 export function GamesScreen() {
   const { words: platformWords, units, state, recordGrade, navigate } = useApp();
   const isBook = isBookMode(state.workMode);
+  const busuu = isBusuuMode(state.workMode);
   const [activeGame, setActiveGame] = useState<GameKey | null>(null);
+  const [pool, setPool] = useState<WordItem[] | null>(null);
   const [bookLessons, setBookLessons] = useState<Record<string, BookLesson>>({});
   const [titles, setTitles] = useState<Record<string, string>>({});
   const [zeroImg, setZeroImg] = useState<ZeroImgData | null>(null);
+  const [busuuData, setBusuuData] = useState<BusuuData | null>(null);
 
   useEffect(() => {
     setActiveGame(null);
   }, [state.workMode]);
 
   useEffect(() => {
-    void Promise.all([loadBookLessons(), loadTitles(), loadZeroImages()]).then(([bl, ti, zi]) => {
+    void Promise.all([loadBookLessons(), loadTitles(), loadZeroImages(), loadBusuu()]).then(([bl, ti, zi, bu]) => {
       setBookLessons(bl);
       setTitles(ti);
       setZeroImg(zi);
+      setBusuuData(bu);
     });
   }, []);
 
+  const busuuWords = useMemo(() => extractBusuuWords(busuuData).flat, [busuuData]);
+
   const activeWords = useMemo<WordItem[]>(
-    () => (isBook ? extractAllBookWords(bookLessons, titles, zeroImg).flat : platformWords),
-    [isBook, bookLessons, titles, zeroImg, platformWords]
+    () => (busuu ? busuuWords : isBook ? extractAllBookWords(bookLessons, titles, zeroImg).flat : platformWords),
+    [busuu, busuuWords, isBook, bookLessons, titles, zeroImg, platformWords]
   );
 
   // ── فلترة تلقائية بالمحتوى المُنجَز فقط (من الكتاب أو المنصة) ──────────────
@@ -93,6 +103,13 @@ export function GamesScreen() {
     for (const [id, l] of Object.entries(state.lessons)) if (l.done) s.add(id);
     return s;
   }, [state.lessons]);
+
+  // معرّفات دروس بوسو المكتملة (مجرّدة من بادئة busuu:)
+  const completedBusuuLessonIds = useMemo(() => {
+    const s = new Set<string>();
+    for (const id of completedLessonIds) if (id.startsWith('busuu:')) s.add(id.slice(6));
+    return s;
+  }, [completedLessonIds]);
 
   // أرقام الوحدات المكتملة (لربط رؤوس الجمل بالوحدات) + معرّفاتها
   const { completedUnitNums, completedUnitIds } = useMemo(() => {
@@ -124,23 +141,31 @@ export function GamesScreen() {
     [learnedWords, activeWords]
   );
 
-  const onBack = () => setActiveGame(null);
+  const onBack = () => {
+    setActiveGame(null);
+    setPool(null);
+  };
 
-  if (activeGame === 'boss') return <BossGame words={gameWords} onBack={onBack} onGrade={recordGrade} />;
-  if (activeGame === 'match') return <MatchGame words={gameWords} onBack={onBack} onGrade={recordGrade} />;
-  if (activeGame === 'pairs') return <FlipPairsGame words={gameWords} onBack={onBack} onGrade={recordGrade} />;
-  if (activeGame === 'rain') return <RainGame words={gameWords} onBack={onBack} onGrade={recordGrade} />;
-  if (activeGame === 'missing') return <MissingLetterGame words={gameWords} onBack={onBack} onGrade={recordGrade} />;
+  // تجميد مجموعة الكلمات عند بدء اللعبة — عشان الأسئلة ما تتغيّرش وانت بتجاوب
+  const activeWordsPool = pool && pool.length ? pool : gameWords;
+
+  if (activeGame === 'boss') return <BossGame words={activeWordsPool} onBack={onBack} onGrade={recordGrade} />;
+  if (activeGame === 'match') return <MatchGame words={activeWordsPool} onBack={onBack} onGrade={recordGrade} />;
+  if (activeGame === 'pairs') return <FlipPairsGame words={activeWordsPool} onBack={onBack} onGrade={recordGrade} />;
+  if (activeGame === 'rain') return <RainGame words={activeWordsPool} onBack={onBack} onGrade={recordGrade} />;
+  if (activeGame === 'missing') return <MissingLetterGame words={activeWordsPool} onBack={onBack} onGrade={recordGrade} />;
   if (activeGame === 'listen' || activeGame === 'ss') {
-    return <ListenGame words={gameWords} similarMode={activeGame === 'ss'} onBack={onBack} onGrade={recordGrade} />;
+    return <ListenGame words={activeWordsPool} similarMode={activeGame === 'ss'} onBack={onBack} onGrade={recordGrade} />;
   }
   if (activeGame === 'gq') {
     return (
       <GrammarQuizGame
         workMode={state.workMode}
         bookLessons={bookLessons}
+        busuu={busuuData}
         completedLessonIds={completedLessonIds}
         completedUnitIds={completedUnitIds}
+        completedBusuuLessonIds={completedBusuuLessonIds}
         onBack={onBack}
         onGrade={recordGrade}
       />
@@ -151,10 +176,12 @@ export function GamesScreen() {
       <OrderSentenceGame
         workMode={state.workMode}
         bookLessons={bookLessons}
+        busuu={busuuData}
         titles={titles}
         units={units}
         completedLessonIds={completedLessonIds}
         completedUnitNums={completedUnitNums}
+        completedBusuuLessonIds={completedBusuuLessonIds}
         onBack={onBack}
         onGrade={recordGrade}
       />
@@ -165,11 +192,13 @@ export function GamesScreen() {
       <SentenceGapGame
         workMode={state.workMode}
         bookLessons={bookLessons}
+        busuu={busuuData}
         titles={titles}
         units={units}
-        words={gameWords}
+        words={activeWordsPool}
         completedLessonIds={completedLessonIds}
         completedUnitNums={completedUnitNums}
+        completedBusuuLessonIds={completedBusuuLessonIds}
         onBack={onBack}
         onGrade={recordGrade}
       />
@@ -228,7 +257,10 @@ export function GamesScreen() {
                 <button
                   key={g.key}
                   type="button"
-                  onClick={() => setActiveGame(g.key)}
+                  onClick={() => {
+                    setPool(gameWords);
+                    setActiveGame(g.key);
+                  }}
                   className="card-le group flex items-center gap-4 p-4 text-right transition-all hover:-translate-y-0.5 hover:border-[var(--brand)]/45"
                 >
                   <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${g.tone}`}>
@@ -967,15 +999,19 @@ function ListenGame({ words, similarMode, onBack, onGrade }: GameProps & { simil
 function GrammarQuizGame({
   workMode,
   bookLessons,
+  busuu,
   completedLessonIds,
   completedUnitIds,
+  completedBusuuLessonIds,
   onBack,
   onGrade,
 }: Omit<GameProps, 'words'> & {
   workMode: WorkMode;
   bookLessons: Record<string, BookLesson>;
+  busuu: BusuuData | null;
   completedLessonIds: Set<string>;
   completedUnitIds: Set<string>;
+  completedBusuuLessonIds: Set<string>;
 }) {
   const session = useSession();
   useGameMusic('gq');
@@ -985,7 +1021,12 @@ function GrammarQuizGame({
   const [why, setWhy] = useState<string | null>(null);
 
   useEffect(() => {
-    if (workMode === 'book') {
+    if (workMode === 'busuu') {
+      // أسئلة من دروس بوسو المكتملة فقط (مع احتياطي لو مفيش محتوى مكتمل)
+      const scoped = extractBusuuQuizItems(busuu, completedBusuuLessonIds);
+      const base = scoped.length >= 6 ? scoped : extractBusuuQuizItems(busuu);
+      setItems(base.sort(() => Math.random() - 0.5).slice(0, 12));
+    } else if (workMode === 'book') {
       // أسئلة من الدروس المكتملة فقط (مع احتياطي لو مفيش محتوى مكتمل)
       const scoped = extractBookQuizItems(bookLessons, 'grammar', completedLessonIds);
       const base = scoped.length >= 6 ? scoped : extractBookQuizItems(bookLessons, 'grammar');
@@ -1003,7 +1044,7 @@ function GrammarQuizGame({
         setItems(collected.sort(() => Math.random() - 0.5).slice(0, 12));
       });
     }
-  }, [workMode, bookLessons, completedLessonIds, completedUnitIds]);
+  }, [workMode, bookLessons, busuu, completedLessonIds, completedUnitIds, completedBusuuLessonIds]);
 
   const cur = items[idx];
   const done = items.length > 0 && idx >= items.length;
@@ -1035,7 +1076,7 @@ function GrammarQuizGame({
     }
   }
 
-  if (done || (!cur && items.length === 0 && workMode === 'book')) {
+  if (done || (!cur && items.length === 0 && (workMode === 'book' || workMode === 'busuu'))) {
     return (
       <div className="flex flex-col gap-5">
         <GameTopBar title="القواعد بسرعة" onBack={onBack} />
@@ -1123,19 +1164,23 @@ function GrammarQuizGame({
 function OrderSentenceGame({
   workMode,
   bookLessons,
+  busuu,
   titles,
   units,
   completedLessonIds,
   completedUnitNums,
+  completedBusuuLessonIds,
   onBack,
   onGrade,
 }: Omit<GameProps, 'words'> & {
   workMode: WorkMode;
   bookLessons: Record<string, BookLesson>;
+  busuu: BusuuData | null;
   titles: Record<string, string>;
   units: ReturnType<typeof useApp>['units'];
   completedLessonIds: Set<string>;
   completedUnitNums: Set<number>;
+  completedBusuuLessonIds: Set<string>;
 }) {
   const session = useSession();
   useGameMusic('ord');
@@ -1149,7 +1194,13 @@ function OrderSentenceGame({
       const w = s.en.split(/\s+/);
       return w.length >= 3 && w.length <= 7;
     };
-    if (workMode === 'book') {
+    if (workMode === 'busuu') {
+      // جمل من دروس بوسو المكتملة فقط (مع احتياطي لو مفيش محتوى مكتمل)
+      let scoped = extractBusuuSentenceGroups(busuu, completedBusuuLessonIds);
+      if (!scoped.some((g) => g.sentences.some(okLen))) scoped = extractBusuuSentenceGroups(busuu);
+      const all = scoped.flatMap((g) => g.sentences).filter(okLen);
+      setSents(all.sort(() => Math.random() - 0.5).slice(0, 10));
+    } else if (workMode === 'book') {
       // جمل من الدروس المكتملة فقط (مع احتياطي لو مفيش محتوى مكتمل)
       let scoped = extractBookSentenceGroups(bookLessons, titles, completedLessonIds);
       if (!scoped.some((g) => g.sentences.some(okLen))) scoped = extractBookSentenceGroups(bookLessons, titles);
@@ -1163,7 +1214,7 @@ function OrderSentenceGame({
         setSents(all.sort(() => Math.random() - 0.5).slice(0, 10));
       });
     }
-  }, [workMode, bookLessons, titles, units, completedLessonIds, completedUnitNums]);
+  }, [workMode, bookLessons, busuu, titles, units, completedLessonIds, completedUnitNums, completedBusuuLessonIds]);
 
   const cur = sents[idx];
   const targetTokens = useMemo(() => (cur ? cur.en.replace(/[.,!?]/g, '').split(/\s+/) : []), [cur]);
@@ -1274,20 +1325,24 @@ function OrderSentenceGame({
 function SentenceGapGame({
   workMode,
   bookLessons,
+  busuu,
   titles,
   units,
   words,
   completedLessonIds,
   completedUnitNums,
+  completedBusuuLessonIds,
   onBack,
   onGrade,
 }: GameProps & {
   workMode: WorkMode;
   bookLessons: Record<string, BookLesson>;
+  busuu: BusuuData | null;
   titles: Record<string, string>;
   units: ReturnType<typeof useApp>['units'];
   completedLessonIds: Set<string>;
   completedUnitNums: Set<number>;
+  completedBusuuLessonIds: Set<string>;
 }) {
   const session = useSession();
   useGameMusic('sg');
@@ -1297,7 +1352,13 @@ function SentenceGapGame({
 
   useEffect(() => {
     const okLen = (s: UnitSentence) => s.en.split(/\s+/).length >= 4;
-    if (workMode === 'book') {
+    if (workMode === 'busuu') {
+      // جمل من دروس بوسو المكتملة فقط (مع احتياطي لو مفيش محتوى مكتمل)
+      let scoped = extractBusuuSentenceGroups(busuu, completedBusuuLessonIds);
+      if (!scoped.some((g) => g.sentences.some(okLen))) scoped = extractBusuuSentenceGroups(busuu);
+      const all = scoped.flatMap((g) => g.sentences).filter(okLen);
+      setSents(all.sort(() => Math.random() - 0.5).slice(0, 10));
+    } else if (workMode === 'book') {
       // جمل من الدروس المكتملة فقط (مع احتياطي لو مفيش محتوى مكتمل)
       let scoped = extractBookSentenceGroups(bookLessons, titles, completedLessonIds);
       if (!scoped.some((g) => g.sentences.some(okLen))) scoped = extractBookSentenceGroups(bookLessons, titles);
@@ -1311,7 +1372,7 @@ function SentenceGapGame({
         setSents(all.sort(() => Math.random() - 0.5).slice(0, 10));
       });
     }
-  }, [workMode, bookLessons, titles, units, completedLessonIds, completedUnitNums]);
+  }, [workMode, bookLessons, busuu, titles, units, completedLessonIds, completedUnitNums, completedBusuuLessonIds]);
 
   const cur = sents[idx];
   const tokens = cur ? cur.en.replace(/[.,!?]/g, '').split(/\s+/) : [];

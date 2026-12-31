@@ -1,5 +1,6 @@
 import type {
   BookLesson,
+  BusuuData,
   ReadingQuestion,
   RoomQuizQuestion,
   UnitItem,
@@ -51,6 +52,12 @@ const BOOK_SKILL_LABELS: Record<string, string> = {
   phonics: 'الصوتيات',
 };
 
+const BUSUU_SKILL_LABELS: Record<string, string> = {
+  vocab: 'الكلمات',
+  choice: 'الاختيار',
+  listen: 'الاستماع',
+};
+
 export interface SessionBuildInput {
   sourceMode: WorkMode;
   selectedLessonIds: string[];
@@ -61,6 +68,7 @@ export interface SessionBuildInput {
   platformWords: WordItem[];
   units: UnitItem[];
   unitContent: Record<string, Record<string, unknown>>;
+  busuu?: BusuuData | null;
 }
 
 /**
@@ -71,7 +79,8 @@ export function listSelectableLessons(
   sourceMode: WorkMode,
   bookLessons: Record<string, BookLesson>,
   titles: Record<string, string>,
-  units: UnitItem[]
+  units: UnitItem[],
+  busuu?: BusuuData | null
 ): LessonChoice[] {
   if (sourceMode === 'platform') {
     return units.map((u) => ({
@@ -79,6 +88,16 @@ export function listSelectableLessons(
       label: `وحدة ${u.n} · ${u.title}`,
       n: u.n,
     }));
+  }
+
+  if (sourceMode === 'busuu') {
+    const out: LessonChoice[] = [];
+    for (const ch of busuu?.chapters || []) {
+      for (const l of ch.lessons) {
+        out.push({ id: l.id, label: `فصل ${ch.n} · ${l.titleAr || l.titleEn}`, n: ch.n * 1000 + l.n });
+      }
+    }
+    return out;
   }
 
   const courseRank: Record<string, number> = {
@@ -106,12 +125,14 @@ export function listSelectableLessons(
 }
 
 function collectRawQuestionsBySkill(params: Omit<SessionBuildInput, 'selectedSkills' | 'count'>): Record<string, RoomQuizQuestion[]> {
-  const { sourceMode, selectedLessonIds, bookLessons, readingQuestions, platformWords, units, unitContent } = params;
+  const { sourceMode, selectedLessonIds, bookLessons, readingQuestions, platformWords, units, unitContent, busuu } =
+    params;
   const bySkill: Record<string, RoomQuizQuestion[]> = {};
   const seen = new Set<string>();
 
   const push = (skill: string, item: RoomQuizQuestion) => {
-    const key = `${skill}|${item.q.trim().toLowerCase()}|${item.answer.trim().toLowerCase()}`;
+    // التنويع: نمنع تكرار نفس السؤال (نفس النص ونفس الإجابة) عبر كل المهارات، مش جوه المهارة بس
+    const key = `${item.q.trim().toLowerCase().replace(/\s+/g, ' ')}|${item.answer.trim().toLowerCase()}`;
     if (!item.q || !item.answer || item.options.length < 2 || seen.has(key)) return;
     seen.add(key);
     if (!bySkill[skill]) bySkill[skill] = [];
@@ -187,8 +208,52 @@ function collectRawQuestionsBySkill(params: Omit<SessionBuildInput, 'selectedSki
         });
       }
     }
+  } else if (sourceMode === 'busuu') {
+    // BUSUU MODE: MCQ cards + vocab from selected lessons
+    const selectedSet = new Set(selectedLessonIds);
+    const targetLessons: BusuuData['chapters'][number]['lessons'] = [];
+    const allWords: Array<{ en: string; ar: string }> = [];
+    for (const ch of busuu?.chapters || []) {
+      for (const l of ch.lessons) {
+        const picked = selectedSet.size === 0 || selectedSet.has(l.id);
+        for (const w of l.words) allWords.push({ en: w.en, ar: w.ar });
+        if (picked) targetLessons.push(l);
+      }
+    }
+
+    for (const l of targetLessons) {
+      for (const c of l.cards) {
+        if (c.t !== 'mcq') continue;
+        const ans = c.answer;
+        if (!c.q || !ans || c.options.length < 2) continue;
+        push(c.say ? 'listen' : 'choice', {
+          q: c.qAr || c.q,
+          en: c.q,
+          say: c.say,
+          options: shuffle(c.options),
+          answer: ans,
+          explain: c.whyAr || c.why || l.titleAr,
+        });
+      }
+    }
+
+    const scopeWords = targetLessons.flatMap((l) => l.words);
+    const pool = scopeWords.length >= 4 ? scopeWords : allWords;
+    const meanings = Array.from(new Set(pool.map((w) => w.ar)));
+    if (meanings.length >= 4) {
+      for (const w of shuffle(pool)) {
+        const distractors = shuffle(meanings.filter((m) => m !== w.ar)).slice(0, 3);
+        push('vocab', {
+          q: `ما معنى كلمة «${w.en}»؟`,
+          en: w.en,
+          say: w.en,
+          options: shuffle([w.ar, ...distractors]),
+          answer: w.ar,
+          explain: 'كلمات بوسو',
+        });
+      }
+    }
   } else {
-    // BOOK MODE: inspect selected episodes (can mix across multiple courses/skills!)
     const targetEntries = Object.entries(bookLessons).filter(([id]) => selectedSet.has(id));
     const vocabItems: Array<{ en: string; ar: string; label: string }> = [];
 
@@ -263,7 +328,12 @@ function collectRawQuestionsBySkill(params: Omit<SessionBuildInput, 'selectedSki
  */
 export function inspectAvailableSkills(params: Omit<SessionBuildInput, 'selectedSkills' | 'count'>): SkillOption[] {
   const bySkill = collectRawQuestionsBySkill(params);
-  const labels = params.sourceMode === 'platform' ? PLATFORM_SKILL_LABELS : BOOK_SKILL_LABELS;
+  const labels =
+    params.sourceMode === 'platform'
+      ? PLATFORM_SKILL_LABELS
+      : params.sourceMode === 'busuu'
+        ? BUSUU_SKILL_LABELS
+        : BOOK_SKILL_LABELS;
   return Object.entries(bySkill)
     .filter(([, arr]) => arr.length > 0)
     .map(([key, arr]) => ({
@@ -284,9 +354,20 @@ export function buildMultiSkillSessionQuestions(params: SessionBuildInput): {
   const chosen = params.selectedSkills.filter((sk) => (bySkill[sk]?.length || 0) > 0);
   const activeKeys = chosen.length > 0 ? chosen : Object.keys(bySkill);
 
+  // تنويع: نخلط كل مهارة لوحدها وبعدين نتناوب بين المهارات (round-robin)
+  // عشان الأسئلة المتتالية ما تبقاش من نفس النوع.
+  const pools = activeKeys.map((k) => shuffle(bySkill[k] || []));
   let combined: RoomQuizQuestion[] = [];
-  for (const k of activeKeys) {
-    combined = combined.concat(shuffle(bySkill[k] || []));
+  let more = true;
+  while (more) {
+    more = false;
+    for (const p of pools) {
+      const next = p.shift();
+      if (next) {
+        combined.push(next);
+        more = true;
+      }
+    }
   }
 
   const normalized = combined.map((q) =>
@@ -295,6 +376,6 @@ export function buildMultiSkillSessionQuestions(params: SessionBuildInput): {
 
   return {
     totalAvailable: normalized.length,
-    questions: shuffle(normalized).slice(0, Math.max(1, params.count)),
+    questions: normalized.slice(0, Math.max(1, params.count)),
   };
 }

@@ -44,6 +44,9 @@ interface AppContextValue {
   route: RouteKey;
   navParams: NavParams;
   navigate: (route: RouteKey, params?: NavParams) => void;
+  /** وضع ملء الشاشة: تخفي الشاشة شريط التنقل السفلي والهيدر العلوي وتدير اسكرولها بنفسها (زي الدردشة) */
+  immersive: boolean;
+  setImmersive: (value: boolean) => void;
   updateState: (updater: (prev: AppProgressState) => AppProgressState) => void;
   recordGrade: (
     wordId: string,
@@ -78,6 +81,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [dataLoading, setDataLoading] = useState(true);
   const [route, setRoute] = useState<RouteKey>('home');
   const [navParams, setNavParams] = useState<NavParams>({});
+  const [immersive, setImmersive] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [feedback, setFeedback] = useState<FeedbackModalState | null>(null);
 
@@ -303,6 +307,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         route,
         navParams,
         navigate,
+        immersive,
+        setImmersive,
         updateState,
         recordGrade,
         markLessonDone,

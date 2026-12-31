@@ -1,8 +1,8 @@
 import { PUSH_FN_URL, SUPABASE_ANON_KEY } from './supabase';
 
-// Exact VAPID public key copied from legacy app.js (public client key matching live push function).
+// VAPID public key — لازم يطابق VAPID_PUBLIC_KEY في أسرار دالة push.
 export const VAPID_PUBLIC_KEY =
-  'BFZLazEoAO-XyoEPoInAXCNmLo3xoEJLoYWFTnzaRhqFC609afBAoeVYrP_VRAUZ8iViGZnwUWzKG8aRWrWOqDY';
+  'BAbfvPh1VNULvhP38Mo79EtqWPaVat1LehS6CijqUfWX4V5_T-FVZpdtflKhEKeYrs9xSFVHb2oIOL7XRTfFfT8';
 
 export function pushSupported(): boolean {
   return (

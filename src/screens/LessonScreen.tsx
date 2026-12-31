@@ -15,6 +15,7 @@ import { useApp } from '@/context/AppContext';
 import {
   loadBookLessons,
   loadBookVideos,
+  loadBusuu,
   loadReadingQuestions,
   loadRef,
   loadTalkConv,
@@ -28,15 +29,27 @@ import { findZeroImg, type RawBookExerciseItem, type RawBookLesson } from '@/lib
 import { softMatchAnswer, toArabicDigits } from '@/lib/srs';
 import { speakEnglish } from '@/lib/audio';
 import { PageHeader } from '@/components/ui/PageHeader';
-import type { BookVideo, ReadingQuestion, TalkLibTopic, ZeroImgData } from '@/types';
+import { MicButton } from '@/components/ui/MicButton';
+import type { BookVideo, BusuuLesson, ReadingQuestion, TalkLibTopic, ZeroImgData } from '@/types';
 
 type BookTab = 'video' | 'rules' | 'words' | 'story' | 'sentences' | 'exercises';
 
 export function LessonScreen() {
-  const { navParams, navigate, markLessonDone, showFeedback } = useApp();
+  const { navParams, navigate, markLessonDone, showFeedback, recordGrade } = useApp();
   const lessonId = navParams.lessonId || 'grammar-1';
 
   // Route to dedicated legacy-faithful renderers based on prefix!
+  if (lessonId.startsWith('busuu:')) {
+    return (
+      <BusuuLessonView
+        lessonId={lessonId.slice(6)}
+        onBack={() => navigate('skills')}
+        onComplete={(score) => markLessonDone(lessonId, score)}
+        showFeedback={showFeedback}
+        recordGrade={recordGrade}
+      />
+    );
+  }
   if (lessonId.startsWith('ref:')) {
     return <RefLessonView kind={lessonId === 'ref:preps' ? 'preps' : 'irregular'} onBack={() => navigate('skills')} />;
   }
@@ -367,31 +380,35 @@ function BookEpisodeView({
             </div>
           ) : curEx.item.answer != null ? (
             <div className="mt-4">
-              <input
-                type="text"
-                dir="ltr"
-                value={typed}
-                onChange={(e) => setTyped(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    const ok = softMatchAnswer(typed, String(curEx.item.answer)).match;
-                    if (ok) advanceEx(true);
-                    else {
-                      showFeedback({
-                        title: 'راجع الإجابة الصح',
-                        message: String(curEx.item.q || ''),
-                        detail: String(curEx.item.answer),
-                        tone: 'error',
-                        onClose: () => advanceEx(false),
-                      });
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={typed}
+                  onChange={(e) => setTyped(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      const ok = softMatchAnswer(typed, String(curEx.item.answer)).match;
+                      if (ok) advanceEx(true);
+                      else {
+                        showFeedback({
+                          title: 'راجع الإجابة الصح',
+                          message: String(curEx.item.q || ''),
+                          detail: String(curEx.item.answer),
+                          tone: 'error',
+                          onClose: () => advanceEx(false),
+                        });
+                      }
                     }
-                  }
-                }}
-                placeholder="Type your answer..."
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-4 py-3 text-center font-latin text-sm font-bold outline-none focus:border-[var(--brand)]"
-              />
+                  }}
+                  placeholder="Type your answer..."
+                  className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-4 py-3 text-center font-latin text-sm font-bold outline-none focus:border-[var(--brand)]"
+                />
+                <MicButton onTranscript={(text) => setTyped((prev) => (prev ? `${prev} ${text}` : text))} />
+              </div>
               <button
                 type="button"
+                disabled={!typed.trim()}
                 onClick={() => {
                   const ok = softMatchAnswer(typed, String(curEx.item.answer)).match;
                   if (ok) advanceEx(true);
@@ -405,7 +422,7 @@ function BookEpisodeView({
                     });
                   }
                 }}
-                className="btn-brand btn-shine mt-3 w-full py-3 text-sm"
+                className="btn-brand btn-shine mt-3 w-full py-3 text-sm disabled:opacity-60"
               >
                 تحقّق
               </button>
@@ -449,6 +466,7 @@ function PlatformUnitView({
   const [unitConv, setUnitConv] = useState<{ place: string; lines: Array<{ n: number; who: string; en: string; ar: string }> } | null>(null);
   const [tab, setTab] = useState<UnitTab>('grammar');
   const [writeInputs, setWriteInputs] = useState<Record<number, string>>({});
+  const [speakInputs, setSpeakInputs] = useState<Record<number, string>>({});
 
   useEffect(() => {
     const unitNum = Number(unitId.replace('u', '')) || 0;
@@ -458,6 +476,7 @@ function PlatformUnitView({
       setUnitConv(found ? { place: found.place, lines: found.lines } : null);
       setTab('grammar');
       setWriteInputs({});
+      setSpeakInputs({});
     });
   }, [unitId]);
 
@@ -646,15 +665,22 @@ function PlatformUnitView({
                         value={val}
                         onChange={(e) => setWriteInputs((prev) => ({ ...prev, [idx]: e.target.value }))}
                         placeholder="Type the English sentence..."
-                        className="flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-3 py-2.5 font-latin text-xs font-bold outline-none focus:border-[var(--brand)]"
+                        className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-3 py-2.5 font-latin text-xs font-bold outline-none focus:border-[var(--brand)]"
+                      />
+                      <MicButton
+                        className="!h-auto w-auto px-3 py-2.5"
+                        onTranscript={(text) =>
+                          setWriteInputs((prev) => ({ ...prev, [idx]: prev[idx] ? `${prev[idx]} ${text}` : text }))
+                        }
                       />
                       <button
                         type="button"
+                        disabled={!val.trim()}
                         onClick={() => {
                           const ok = softMatchAnswer(val, target).match;
                           handleMcq(ok ? 1 : 0, 1, target);
                         }}
-                        className="btn-brand btn-shine px-4 py-2 text-xs"
+                        className="btn-brand btn-shine px-4 py-2 text-xs disabled:opacity-60"
                       >
                         تحقّق
                       </button>
@@ -733,6 +759,36 @@ function PlatformUnitView({
                       </button>
                     </div>
                     {it.ar && <p className="mt-1 text-xs font-semibold text-[var(--text-muted)]">{it.ar}</p>}
+                  </div>
+                  <div className="mt-3 flex items-center gap-2">
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={speakInputs[idx] || ''}
+                      onChange={(e) => setSpeakInputs((prev) => ({ ...prev, [idx]: e.target.value }))}
+                      placeholder="اتكلم وجاوب بصوتك..."
+                      className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-3 py-2.5 font-latin text-xs font-bold outline-none focus:border-[var(--brand)]"
+                    />
+                    <MicButton
+                      className="!h-auto w-auto px-3 py-2.5"
+                      onTranscript={(text) =>
+                        setSpeakInputs((prev) => ({ ...prev, [idx]: prev[idx] ? `${prev[idx]} ${text}` : text }))
+                      }
+                    />
+                    <button
+                      type="button"
+                      disabled={!(speakInputs[idx] || '').trim()}
+                      onClick={() =>
+                        showFeedback(
+                          it.ar
+                            ? { title: 'عاش! نطقك اتحفظ', message: it.ar, tone: 'success' }
+                            : { title: 'عاش! نطقك اتحفظ', message: 'استمر في التدريب على النطق!', tone: 'success' }
+                        )
+                      }
+                      className="btn-brand btn-shine px-4 py-2.5 text-xs disabled:opacity-60"
+                    >
+                      تأكيد
+                    </button>
                   </div>
                 </div>
               ))}
@@ -871,6 +927,436 @@ function RefLessonView({ kind, onBack }: { kind: 'irregular' | 'preps'; onBack: 
               </button>
             </div>
           ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── 5. Busuu A1 Lesson Player (renders every card kind) ──────────────────── */
+function BusuuLessonView({
+  lessonId,
+  onBack,
+  onComplete,
+  showFeedback,
+  recordGrade,
+}: {
+  lessonId: string;
+  onBack: () => void;
+  onComplete: (score: number) => void;
+  showFeedback: ReturnType<typeof useApp>['showFeedback'];
+  recordGrade: ReturnType<typeof useApp>['recordGrade'];
+}) {
+  const [lesson, setLesson] = useState<BusuuLesson | null>(null);
+  const [notFound, setNotFound] = useState(false);
+  const [idx, setIdx] = useState(0);
+  const [typed, setTyped] = useState('');
+  const [picked, setPicked] = useState<number[]>([]);
+  const [feedback, setFeedback] = useState<'ok' | 'bad' | null>(null);
+  const [why, setWhy] = useState<string | null>(null);
+  const [matchLeft, setMatchLeft] = useState<string | null>(null);
+  const [matched, setMatched] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    void loadBusuu().then((data) => {
+      let found: BusuuLesson | null = null;
+      for (const ch of data.chapters) {
+        const hit = ch.lessons.find((x) => x.id === lessonId);
+        if (hit) {
+          found = hit;
+          break;
+        }
+      }
+      setLesson(found);
+      setNotFound(!found);
+      setIdx(0);
+      setTyped('');
+      setPicked([]);
+      setFeedback(null);
+      setWhy(null);
+      setMatchLeft(null);
+      setMatched(new Set());
+    });
+  }, [lessonId]);
+
+  const card = lesson?.cards[idx];
+  const total = lesson?.cards.length || 0;
+
+  const orderTokens = useMemo(() => (card && card.t === 'order' ? [...card.tokens].sort(() => Math.random() - 0.5) : []), [card]);
+  const matchLeftCol = useMemo(() => (card && card.t === 'match' ? card.pairs.map((p) => p[0]).sort(() => Math.random() - 0.5) : []), [card]);
+  const matchRightCol = useMemo(() => (card && card.t === 'match' ? card.pairs.map((p) => p[1]).sort(() => Math.random() - 0.5) : []), [card]);
+
+  function resetCard() {
+    setTyped('');
+    setPicked([]);
+    setFeedback(null);
+    setWhy(null);
+    setMatchLeft(null);
+  }
+
+  function next() {
+    resetCard();
+    setMatched(new Set());
+    if (idx + 1 >= total) {
+      if (lesson) for (const w of lesson.words) recordGrade(String(w.id), true, { kind: 'recall', right: w.en });
+      onComplete(100);
+      showFeedback({ title: 'عاش! خلّصت درس بوسو', message: 'اتحفظ الدرس واتزامن على حسابك.', tone: 'success', onClose: onBack });
+    } else {
+      setIdx((i) => i + 1);
+    }
+  }
+
+  function handleResult(ok: boolean, whyText: string) {
+    setFeedback(ok ? 'ok' : 'bad');
+    if (ok) window.setTimeout(next, 760);
+    else setWhy(whyText);
+  }
+
+  if (notFound) {
+    return (
+      <div className="flex flex-col gap-4">
+        <PageHeader onBack={onBack} title="درس بوسو" />
+        <div className="card-le p-8 text-center text-sm font-bold text-[var(--text-muted)]">مفيش درس بالمعرّف ده.</div>
+      </div>
+    );
+  }
+
+  if (!lesson || !card) {
+    return (
+      <div className="flex flex-col gap-4">
+        <PageHeader onBack={onBack} title={lesson?.titleAr || 'جاري التحميل...'} />
+        <div className="card-le p-8 text-center text-sm font-bold text-[var(--text-muted)]">جاري تحميل الدرس...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <PageHeader
+        onBack={onBack}
+        title={lesson.titleAr || `درس ${lesson.n}`}
+        subtitle={`${lesson.titleEn || 'Busuu'} · ${toArabicDigits(lesson.words.length)} كلمة · ${toArabicDigits(total)} بطاقة`}
+      />
+
+      {total > 0 && (
+        <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
+          <div className="hero-gradient h-full rounded-full transition-all" style={{ width: `${((idx + 1) / total) * 100}%` }} />
+        </div>
+      )}
+
+      {/* teach / speak — بطاقة كلمة */}
+      {(card.t === 'teach' || card.t === 'speak') && (
+        <div className="card-le p-6 text-center">
+          {card.img ? (
+            <img src={card.img} alt="" loading="lazy" decoding="async" className="mx-auto h-40 w-40 rounded-2xl object-cover" />
+          ) : null}
+          <div className="mt-4 font-latin text-3xl font-extrabold text-[var(--brand)]" dir="ltr">
+            {'en' in card ? card.en : card.text}
+          </div>
+          <div className="mt-2 text-lg font-extrabold text-[var(--text)]">{'ar' in card ? card.ar : card.textAr}</div>
+          <button
+            type="button"
+            onClick={() => speakEnglish('en' in card ? card.en : card.text)}
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[var(--brand-soft)] px-4 py-2 text-xs font-extrabold text-[var(--brand)]"
+          >
+            <Volume2 className="h-4 w-4" />
+            <span>اسمع النطق</span>
+          </button>
+          <button type="button" onClick={next} className="btn-brand btn-shine mt-5 w-full py-3.5 text-sm">
+            التالي
+          </button>
+        </div>
+      )}
+
+      {/* tip */}
+      {card.t === 'tip' && (
+        <div className="card-le p-5">
+          <div className="rounded-xl bg-[var(--brand-soft)] p-4">
+            <p className="font-latin text-sm font-extrabold text-[var(--brand)]" dir="ltr">{card.text}</p>
+          </div>
+          <p className="mt-3 text-sm font-semibold leading-relaxed text-[var(--text)]">{card.textAr}</p>
+          {card.examples.length > 0 && (
+            <div className="mt-4 flex flex-col gap-2">
+              {card.examples.map((ex, i) => (
+                <div key={i} className="flex items-center justify-between gap-2 rounded-xl bg-[var(--surface-soft)] px-3.5 py-2.5">
+                  <span className="font-latin text-sm font-bold text-[var(--text)]" dir="ltr">{ex}</span>
+                  <button type="button" onClick={() => speakEnglish(ex)} className="text-[var(--brand)]">
+                    <Volume2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          <button type="button" onClick={next} className="btn-brand btn-shine mt-5 w-full py-3.5 text-sm">
+            التالي
+          </button>
+        </div>
+      )}
+
+      {/* reading */}
+      {card.t === 'reading' && (
+        <div className="card-le p-5">
+          {card.img ? <img src={card.img} alt="" loading="lazy" className="mb-3 max-h-56 w-full rounded-2xl object-cover" /> : null}
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-extrabold text-[var(--brand)]">نص القراءة</span>
+            <button
+              type="button"
+              onClick={() => speakEnglish(card.text)}
+              className="inline-flex items-center gap-1 rounded-lg bg-[var(--brand-soft)] px-3 py-1 text-xs font-bold text-[var(--brand)]"
+            >
+              <Volume2 className="h-3.5 w-3.5" />
+              <span>اسمع</span>
+            </button>
+          </div>
+          <p className="mt-3 font-latin text-sm font-semibold leading-loose text-[var(--text)]" dir="ltr">{card.text}</p>
+          {card.textAr && <p className="mt-3 text-xs font-semibold text-[var(--text-muted)]">{card.textAr}</p>}
+          <button type="button" onClick={next} className="btn-brand btn-shine mt-5 w-full py-3.5 text-sm">
+            التالي
+          </button>
+        </div>
+      )}
+
+      {/* video */}
+      {card.t === 'video' && (
+        <div className="card-le p-4">
+          <div className="aspect-video w-full overflow-hidden rounded-2xl bg-black">
+            <iframe
+              src={card.video.startsWith('http') ? card.video : `https://www.youtube-nocookie.com/embed/${card.video}?rel=0`}
+              title="Busuu video"
+              className="h-full w-full"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+          {card.textAr && <p className="mt-3 text-sm font-semibold text-[var(--text)]">{card.textAr}</p>}
+          <button type="button" onClick={next} className="btn-brand btn-shine mt-4 w-full py-3.5 text-sm">
+            التالي
+          </button>
+        </div>
+      )}
+
+      {/* mcq */}
+      {card.t === 'mcq' && (
+        <div className="card-le p-5">
+          <p className="text-center font-latin text-lg font-extrabold text-[var(--text)]" dir="ltr">{card.q}</p>
+          {card.qAr && <p className="mt-1 text-center text-xs font-semibold text-[var(--text-muted)]">{card.qAr}</p>}
+          {card.say && (
+            <div className="mt-3 flex justify-center">
+              <button
+                type="button"
+                onClick={() => speakEnglish(card.say!)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-soft)] px-4 py-1.5 text-xs font-extrabold text-[var(--brand)]"
+              >
+                <Volume2 className="h-4 w-4" />
+                <span>اسمع الصوت</span>
+              </button>
+            </div>
+          )}
+          <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2" dir="ltr">
+            {card.options.map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                disabled={Boolean(feedback)}
+                onClick={() => handleResult(opt.trim() === card.answer.trim(), card.whyAr || card.why || `الإجابة الصح: ${card.answer}`)}
+                className="rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-4 py-3 font-latin text-sm font-extrabold text-[var(--text)] hover:border-[var(--brand)] hover:bg-[var(--brand-soft)] disabled:opacity-60"
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* type / write (typing) */}
+      {(card.t === 'type' || card.t === 'write') && (
+        <div className="card-le p-5">
+          <p className="text-center font-latin text-lg font-extrabold text-[var(--text)]" dir="ltr">
+            {'q' in card ? card.q : card.prompt}
+          </p>
+          <p className="mt-1 text-center text-xs font-semibold text-[var(--text-muted)]">
+            {'qAr' in card ? card.qAr : card.promptAr}
+            {card.t === 'write' && ` · ${toArabicDigits(card.minWords)} كلمات على الأقل`}
+          </p>
+          {card.t === 'type' && card.say && (
+            <div className="mt-3 flex justify-center">
+              <button
+                type="button"
+                onClick={() => speakEnglish(card.say!)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-soft)] px-4 py-1.5 text-xs font-extrabold text-[var(--brand)]"
+              >
+                <Volume2 className="h-4 w-4" />
+                <span>اسمع الصوت</span>
+              </button>
+            </div>
+          )}
+          {card.t === 'write' && card.hint && (
+            <p className="mt-3 rounded-xl bg-[var(--surface-soft)] px-3 py-2 text-xs font-bold text-[var(--text-muted)]" dir="ltr">
+              {card.hint}
+            </p>
+          )}
+          <div className="mt-4 flex items-center gap-2">
+            <input
+              type="text"
+              dir="ltr"
+              value={typed}
+              disabled={Boolean(feedback)}
+              onChange={(e) => setTyped(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  if (card.t === 'type') handleResult(softMatchAnswer(typed, card.answer).match, card.why || `الإجابة الصح: ${card.answer}`);
+                  else handleResult(typed.trim().split(/\s+/).filter(Boolean).length >= card.minWords, `اكتب ${toArabicDigits(card.minWords)} كلمات على الأقل`);
+                }
+              }}
+              placeholder="Type your answer..."
+              className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-4 py-3.5 text-center font-latin text-lg font-bold text-[var(--text)] outline-none focus:border-[var(--brand)]"
+            />
+            <MicButton onTranscript={(text) => setTyped((prev) => (prev ? `${prev} ${text}` : text))} />
+          </div>
+          <button
+            type="button"
+            disabled={Boolean(feedback) || !typed.trim()}
+            onClick={() =>
+              card.t === 'type'
+                ? handleResult(softMatchAnswer(typed, card.answer).match, card.why || `الإجابة الصح: ${card.answer}`)
+                : handleResult(typed.trim().split(/\s+/).filter(Boolean).length >= card.minWords, `اكتب ${toArabicDigits(card.minWords)} كلمات على الأقل`)
+            }
+            className="btn-brand btn-shine mt-3 w-full py-3.5 text-sm disabled:opacity-60"
+          >
+            تحقّق
+          </button>
+        </div>
+      )}
+
+      {/* order */}
+      {card.t === 'order' && (
+        <div className="card-le p-5">
+          <p className="text-center text-sm font-extrabold text-[var(--text-muted)]">{card.textAr}</p>
+          <div className="mt-4 flex min-h-14 flex-wrap content-start gap-2 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-soft)] p-3" dir="ltr">
+            {picked.map((ti, pos) => (
+              <button
+                key={`${ti}-${pos}`}
+                type="button"
+                disabled={Boolean(feedback)}
+                onClick={() => setPicked((prev) => prev.filter((_, j) => j !== pos))}
+                className="rounded-lg bg-[var(--brand)] px-3 py-1.5 font-latin text-sm font-extrabold text-white"
+              >
+                {orderTokens[ti]}
+              </button>
+            ))}
+            {picked.length === 0 && <span className="text-xs font-bold text-[var(--text-subtle)]">اضغط الكلمات بالترتيب الصح…</span>}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2" dir="ltr">
+            {orderTokens.map((tok, i) =>
+              picked.includes(i) ? null : (
+                <button
+                  key={`${tok}-${i}`}
+                  type="button"
+                  disabled={Boolean(feedback)}
+                  onClick={() => setPicked((prev) => [...prev, i])}
+                  className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-latin text-sm font-bold text-[var(--text)] hover:border-[var(--brand)]"
+                >
+                  {tok}
+                </button>
+              )
+            )}
+          </div>
+          <button
+            type="button"
+            disabled={Boolean(feedback) || picked.length !== orderTokens.length}
+            onClick={() =>
+              handleResult(
+                picked.map((i) => orderTokens[i]).join(' ') === card.tokens.join(' '),
+                card.why || `الترتيب الصح: ${card.tokens.join(' ')}`
+              )
+            }
+            className="btn-brand btn-shine mt-4 w-full py-3 text-sm disabled:opacity-60"
+          >
+            تحقّق
+          </button>
+        </div>
+      )}
+
+      {/* match */}
+      {card.t === 'match' && (
+        <div className="card-le p-5">
+          <p className="text-center text-sm font-extrabold text-[var(--text-muted)]">{card.textAr || 'وصّل كل كلمة بمعناها'}</p>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="flex flex-col gap-2">
+              {matchLeftCol.map((l) => {
+                const done = matched.has(l);
+                return (
+                  <button
+                    key={l}
+                    type="button"
+                    disabled={done}
+                    onClick={() => setMatchLeft(l)}
+                    className={`rounded-xl border px-3 py-3 font-latin text-sm font-extrabold transition-all ${
+                      done
+                        ? 'border-[var(--mint)] bg-[var(--mint-soft)] text-[var(--mint)]'
+                        : matchLeft === l
+                          ? 'border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand)]'
+                          : 'border-[var(--border)] bg-[var(--surface-soft)] text-[var(--text)]'
+                    }`}
+                    dir="ltr"
+                  >
+                    {l}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex flex-col gap-2">
+              {matchRightCol.map((r) => {
+                const done = card.pairs.some((p) => matched.has(p[0]) && p[1] === r);
+                return (
+                  <button
+                    key={r}
+                    type="button"
+                    disabled={done}
+                    onClick={() => {
+                      if (!matchLeft) return;
+                      const ok = card.pairs.some((p) => p[0] === matchLeft && p[1] === r);
+                      if (ok) {
+                        setMatched((prev) => new Set(prev).add(matchLeft));
+                        setMatchLeft(null);
+                      } else {
+                        setFeedback('bad');
+                        window.setTimeout(() => setFeedback(null), 600);
+                        setMatchLeft(null);
+                      }
+                    }}
+                    className={`rounded-xl border px-3 py-3 text-sm font-bold transition-all ${
+                      done
+                        ? 'border-[var(--mint)] bg-[var(--mint-soft)] text-[var(--mint)]'
+                        : 'border-[var(--border)] bg-[var(--surface-soft)] text-[var(--text)]'
+                    }`}
+                  >
+                    {r}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          {matched.size === card.pairs.length && (
+            <button type="button" onClick={next} className="btn-brand btn-shine mt-4 w-full py-3 text-sm">
+              تمام — التالي
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* shared result feedback */}
+      {feedback === 'ok' && (
+        <div className="rounded-xl bg-[var(--mint-soft)] p-3 text-center text-sm font-extrabold text-[var(--mint)]">
+          إجابة صحيحة! ✓
+        </div>
+      )}
+      {feedback === 'bad' && why && (
+        <div className="rounded-xl bg-[var(--amber-soft)] p-3.5 text-center text-xs font-bold text-[var(--text)]">
+          <p>{why}</p>
+          <button type="button" onClick={resetCard} className="btn-brand mt-3 px-5 py-2 text-xs">
+            حاول تاني
+          </button>
         </div>
       )}
     </div>

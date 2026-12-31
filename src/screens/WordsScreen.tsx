@@ -3,7 +3,7 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  ChevronDown,
+  ChevronLeft,
   ClipboardCheck,
   Lock,
   RotateCcw,
@@ -11,13 +11,16 @@ import {
   Volume2,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
-import { loadBookLessons, loadTitles, loadUnitSentences, loadZeroImages } from '@/lib/dataLoader';
+import { loadBookLessons, loadBusuu, loadTitles, loadUnitSentences, loadZeroImages } from '@/lib/dataLoader';
 import {
   extractAllBookWords,
   extractBookSentenceGroups,
+  extractBusuuSentenceGroups,
+  extractBusuuWords,
   formatPlatformSentenceGroups,
   groupPlatformWordsByUnit,
   isBookMode,
+  isBusuuMode,
   type EnhancedWordItem,
   type ModeSentenceGroup,
   type WordGroup,
@@ -25,7 +28,8 @@ import {
 import { getDueWords, softMatchAnswer, toArabicDigits } from '@/lib/srs';
 import { speakEnglish } from '@/lib/audio';
 import { PageHeader } from '@/components/ui/PageHeader';
-import type { BookLesson, UnitSentence, ZeroImgData } from '@/types';
+import { MicButton } from '@/components/ui/MicButton';
+import type { BookLesson, BusuuData, UnitSentence, ZeroImgData } from '@/types';
 
 type SubTab = 'words' | 'sentences';
 type SessionMode = null | 'learn' | 'review' | 'mistakes' | 'test';
@@ -44,6 +48,7 @@ function arNorm(x: string): string {
 export function WordsScreen() {
   const { words: platformWords, units, state, navParams, recordGrade, showFeedback, markLessonDone } = useApp();
   const book = isBookMode(state.workMode);
+  const busuu = isBusuuMode(state.workMode);
 
   const [tab, setTab] = useState<SubTab>('words');
   const [query, setQuery] = useState('');
@@ -51,7 +56,14 @@ export function WordsScreen() {
   const [titles, setTitles] = useState<Record<string, string>>({});
   const [zeroImg, setZeroImg] = useState<ZeroImgData | null>(null);
   const [platformSents, setPlatformSents] = useState<ModeSentenceGroup[]>([]);
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const [busuuData, setBusuuData] = useState<BusuuData | null>(null);
+  // صفحات مستقلة لمجموعات الكلمات والجمل (بدل الأكورديون المزدحم داخل الكارت)
+  const [wordGroupPage, setWordGroupPage] = useState<{
+    title: string;
+    items: EnhancedWordItem[];
+    lessonKey?: string;
+  } | null>(null);
+  const [sentGroupPage, setSentGroupPage] = useState<{ label: string; sentences: UnitSentence[] } | null>(null);
   const [sessionMode, setSessionMode] = useState<SessionMode>(navParams.mode || null);
   const [idx, setIdx] = useState(0);
   const [answer, setAnswer] = useState('');
@@ -85,7 +97,8 @@ export function WordsScreen() {
   useEffect(() => {
     setQuery('');
     setSessionMode(null);
-    setOpenGroup(null);
+    setWordGroupPage(null);
+    setSentGroupPage(null);
     setWordScope(null);
     setSentTest(null);
   }, [state.workMode]);
@@ -100,12 +113,13 @@ export function WordsScreen() {
   }, [navParams.mode]);
 
   useEffect(() => {
-    void Promise.all([loadBookLessons(), loadTitles(), loadZeroImages(), loadUnitSentences()]).then(
-      ([bl, ti, zi, us]) => {
+    void Promise.all([loadBookLessons(), loadTitles(), loadZeroImages(), loadUnitSentences(), loadBusuu()]).then(
+      ([bl, ti, zi, us, bu]) => {
         setBookLessons(bl);
         setTitles(ti);
         setZeroImg(zi);
         setPlatformSents(formatPlatformSentenceGroups(us, units));
+        setBusuuData(bu);
       }
     );
   }, [units]);
@@ -116,19 +130,22 @@ export function WordsScreen() {
     [bookLessons, titles, zeroImg]
   );
 
+  const busuuData2 = useMemo(() => extractBusuuWords(busuuData), [busuuData]);
+  const busuuSents = useMemo(() => extractBusuuSentenceGroups(busuuData), [busuuData]);
+
   const activeWords = useMemo<EnhancedWordItem[]>(
-    () => (book ? bookData.flat : platformWords.map((w) => ({ ...w }))),
-    [book, bookData.flat, platformWords]
+    () => (busuu ? busuuData2.flat : book ? bookData.flat : platformWords.map((w) => ({ ...w }))),
+    [busuu, busuuData2.flat, book, bookData.flat, platformWords]
   );
 
   const activeWordGroups = useMemo<WordGroup[]>(
-    () => (book ? bookData.groups : groupPlatformWordsByUnit(platformWords, units)),
-    [book, bookData.groups, platformWords, units]
+    () => (busuu ? busuuData2.groups : book ? bookData.groups : groupPlatformWordsByUnit(platformWords, units)),
+    [busuu, busuuData2.groups, book, bookData.groups, platformWords, units]
   );
 
   const activeSentences = useMemo<ModeSentenceGroup[]>(
-    () => (book ? extractBookSentenceGroups(bookLessons, titles) : platformSents),
-    [book, bookLessons, titles, platformSents]
+    () => (busuu ? busuuSents : book ? extractBookSentenceGroups(bookLessons, titles) : platformSents),
+    [busuu, busuuSents, book, bookLessons, titles, platformSents]
   );
 
   const searchWords = useMemo(() => {
@@ -163,7 +180,9 @@ export function WordsScreen() {
     const ids = new Set<string>();
     for (const grp of activeWordGroups) {
       let key: string | null = null;
-      if (book) {
+      if (busuu) {
+        key = grp.key;
+      } else if (book) {
         key = grp.key.startsWith('ep:') ? grp.key.slice(3) : null;
       } else {
         const n = grp.items[0]?.unitNum;
@@ -175,7 +194,7 @@ export function WordsScreen() {
       }
     }
     return ids;
-  }, [activeWordGroups, book, units, state.lessons]);
+  }, [activeWordGroups, busuu, book, units, state.lessons]);
 
   const sessionPool = useMemo<EnhancedWordItem[]>(() => {
     // لو في نطاق درس محدّد، الجلسة عليه فقط
@@ -287,19 +306,22 @@ export function WordsScreen() {
 
         <div className="card-le p-6 text-center">
           <p className="text-lg font-extrabold text-[var(--text)]">{current.ar}</p>
-          <input
-            type="text"
-            dir="ltr"
-            value={sentAnswer}
-            onChange={(e) => setSentAnswer(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') handleCheck();
-            }}
-            placeholder="Type the English sentence..."
-            className="mt-6 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-4 py-3.5 text-center font-latin text-lg font-bold text-[var(--text)] outline-none focus:border-[var(--brand)]"
-          />
+          <div className="mt-6 flex items-center gap-2">
+            <input
+              type="text"
+              dir="ltr"
+              value={sentAnswer}
+              onChange={(e) => setSentAnswer(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleCheck();
+              }}
+              placeholder="Type the English sentence..."
+              className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-4 py-3.5 text-center font-latin text-lg font-bold text-[var(--text)] outline-none focus:border-[var(--brand)]"
+            />
+            <MicButton onTranscript={(text) => setSentAnswer((prev) => (prev ? `${prev} ${text}` : text))} />
+          </div>
           <div className="mt-4 flex gap-2">
-            <button type="button" onClick={handleCheck} className="btn-brand btn-shine flex-1 py-3.5 text-sm">
+            <button type="button" disabled={!sentAnswer.trim()} onClick={handleCheck} className="btn-brand btn-shine flex-1 py-3.5 text-sm disabled:opacity-60">
               تحقّق
             </button>
             <button
@@ -473,19 +495,22 @@ export function WordsScreen() {
 
           {sessionMode !== 'learn' ? (
             <>
-              <input
-                type="text"
-                dir="ltr"
-                value={answer}
-                onChange={(e) => setAnswer(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleCheck();
-                }}
-                placeholder="Type the English word..."
-                className="mt-6 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-4 py-3.5 text-center font-latin text-lg font-bold text-[var(--text)] outline-none focus:border-[var(--brand)]"
-              />
+              <div className="mt-6 flex items-center gap-2">
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={answer}
+                  onChange={(e) => setAnswer(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleCheck();
+                  }}
+                  placeholder="Type the English word..."
+                  className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-4 py-3.5 text-center font-latin text-lg font-bold text-[var(--text)] outline-none focus:border-[var(--brand)]"
+                />
+                <MicButton onTranscript={(text) => setAnswer((prev) => (prev ? `${prev} ${text}` : text))} />
+              </div>
               <div className="mt-4 flex gap-2">
-                <button type="button" onClick={handleCheck} className="btn-brand btn-shine flex-1 py-3.5 text-sm">
+                <button type="button" disabled={!answer.trim()} onClick={handleCheck} className="btn-brand btn-shine flex-1 py-3.5 text-sm disabled:opacity-60">
                   تحقّق
                 </button>
                 <button
@@ -537,6 +562,7 @@ export function WordsScreen() {
 
   // مفتاح الدرس المقابل لمجموعة الكلمات (كتاب: ep:lessonId · منصة: unit:u.id)
   const lessonKeyForGroup = (grp: WordGroup): string | null => {
+    if (busuu) return grp.key;
     if (book) return grp.key.startsWith('ep:') ? grp.key.slice(3) : null;
     const n = grp.items[0]?.unitNum;
     const u = n ? units.find((x) => x.n === n) : undefined;
@@ -597,16 +623,110 @@ export function WordsScreen() {
     );
   };
 
+  /* ── صفحة مجموعة كلمات مستقلة (بدل الفتح الداخلي المزدحم) ───────────────── */
+  if (wordGroupPage) {
+    return (
+      <div className="flex flex-col gap-5">
+        <PageHeader
+          onBack={() => setWordGroupPage(null)}
+          title={wordGroupPage.title}
+          eyebrow="مجموعة كلمات"
+          icon={BookOpen}
+          subtitle={`${toArabicDigits(wordGroupPage.items.length)} كلمة · اضغط أي كلمة لسماع نطقها`}
+          actions={
+            <button
+              type="button"
+              onClick={() => {
+                setWordScope({
+                  title: wordGroupPage.title,
+                  words: wordGroupPage.items,
+                  lessonKey: wordGroupPage.lessonKey,
+                });
+                setSessionMode('test');
+                setIdx(0);
+                setAnswer('');
+                setSessionDone(false);
+              }}
+              className="btn-brand btn-shine inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+            >
+              <ClipboardCheck className="h-4 w-4" />
+              اختبار المجموعة
+            </button>
+          }
+        />
+
+        <div className="stagger grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+          {wordGroupPage.items.map(renderWordCard)}
+        </div>
+      </div>
+    );
+  }
+
+  /* ── صفحة مجموعة جمل مستقلة ────────────────────────────────────────────── */
+  if (sentGroupPage) {
+    const testable = sentGroupPage.sentences.filter((s) => s.ar && s.en).slice(0, 10);
+    return (
+      <div className="flex flex-col gap-5">
+        <PageHeader
+          onBack={() => setSentGroupPage(null)}
+          title={sentGroupPage.label}
+          eyebrow="مجموعة جمل"
+          icon={BookOpen}
+          subtitle={`${toArabicDigits(sentGroupPage.sentences.length)} جملة · اضغط أي جملة لسماعها`}
+          actions={
+            <button
+              type="button"
+              disabled={testable.length === 0}
+              onClick={() => {
+                setSentTest({ label: sentGroupPage.label, items: testable });
+                setSentIdx(0);
+                setSentAnswer('');
+                setSentDone(false);
+              }}
+              className="btn-brand btn-shine inline-flex items-center gap-1.5 px-4 py-2 text-xs disabled:opacity-50"
+            >
+              <ClipboardCheck className="h-4 w-4" />
+              اختبار المجموعة
+            </button>
+          }
+        />
+
+        <div className="card-le divide-y divide-[var(--border)] overflow-hidden">
+          {sentGroupPage.sentences.slice(0, 40).map((s) => (
+            <div key={s.id} className="flex items-center justify-between gap-3 px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <div className="font-latin text-sm font-bold text-[var(--text)]" dir="ltr">
+                  {s.en}
+                </div>
+                {s.ar && <div className="mt-0.5 text-xs font-semibold text-[var(--text-muted)]">{s.ar}</div>}
+              </div>
+              <button
+                type="button"
+                onClick={() => speakEnglish(s.en)}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-soft)] text-[var(--brand)]"
+                aria-label="نطق الجملة"
+              >
+                <Volume2 className="h-4 w-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        title={book ? 'كلمات وجمل الكتاب' : 'كلمات وجمل المنصة'}
+        title={busuu ? 'كلمات وجمل بوسو' : book ? 'كلمات وجمل الكتاب' : 'كلمات وجمل المنصة'}
         eyebrow="بنك الكلمات"
         icon={BookOpen}
         subtitle={
-          book
-            ? `كتاب إبراهيم عادل (٦ مسارات) · ${toArabicDigits(activeWords.length)} كلمة · ${toArabicDigits(totalSentences)} جملة`
-            : `بنك المنصة (٤٥ وحدة) · ${toArabicDigits(activeWords.length)} كلمة · ${toArabicDigits(totalSentences)} جملة`
+          busuu
+            ? `بوسو A1 (٣٧ فصل) · ${toArabicDigits(activeWords.length)} كلمة · ${toArabicDigits(totalSentences)} جملة`
+            : book
+              ? `كتاب إبراهيم عادل (٦ مسارات) · ${toArabicDigits(activeWords.length)} كلمة · ${toArabicDigits(totalSentences)} جملة`
+              : `بنك المنصة (٤٥ وحدة) · ${toArabicDigits(activeWords.length)} كلمة · ${toArabicDigits(totalSentences)} جملة`
         }
       />
 
@@ -616,7 +736,8 @@ export function WordsScreen() {
           type="button"
           onClick={() => {
             setTab('words');
-            setOpenGroup(null);
+            setWordGroupPage(null);
+            setSentGroupPage(null);
           }}
           className={`rounded-xl py-2.5 text-sm font-extrabold transition-all ${
             tab === 'words' ? 'bg-[var(--brand)] text-white shadow-sm' : 'text-[var(--text-muted)]'
@@ -628,7 +749,8 @@ export function WordsScreen() {
           type="button"
           onClick={() => {
             setTab('sentences');
-            setOpenGroup(null);
+            setWordGroupPage(null);
+            setSentGroupPage(null);
           }}
           className={`rounded-xl py-2.5 text-sm font-extrabold transition-all ${
             tab === 'sentences' ? 'bg-[var(--brand)] text-white shadow-sm' : 'text-[var(--text-muted)]'
@@ -647,12 +769,16 @@ export function WordsScreen() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder={
             tab === 'words'
-              ? book
-                ? 'ابحث في كلمات الكتاب...'
-                : 'ابحث في كلمات المنصة...'
-              : book
-                ? 'ابحث في جمل الكتاب...'
-                : 'ابحث في جمل المنصة...'
+              ? busuu
+                ? 'ابحث في كلمات بوسو...'
+                : book
+                  ? 'ابحث في كلمات الكتاب...'
+                  : 'ابحث في كلمات المنصة...'
+              : busuu
+                ? 'ابحث في جمل بوسو...'
+                : book
+                  ? 'ابحث في جمل الكتاب...'
+                  : 'ابحث في جمل المنصة...'
           }
           className="w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] py-3 pr-10 pl-4 text-sm font-semibold text-[var(--text)] outline-none focus:border-[var(--brand)]"
         />
@@ -717,7 +843,6 @@ export function WordsScreen() {
                 const unlocked = isGroupUnlocked(gi);
                 const lessonKey = lessonKeyForGroup(grp);
                 const done = !!lessonKey && !!state.lessons[lessonKey]?.done;
-                const isOpen = unlocked && (openGroup ? openGroup === grp.key : gi < 2);
 
                 if (!unlocked) {
                   return (
@@ -739,8 +864,8 @@ export function WordsScreen() {
                 }
 
                 return (
-                  <section key={grp.key} className="card-le overflow-hidden">
-                    <div className="flex w-full items-center gap-2.5 bg-[var(--surface-soft)] p-3">
+                  <section key={grp.key} className="card-le p-3">
+                    <div className="flex w-full items-center gap-2.5">
                       <span
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                           done ? 'bg-[var(--mint-soft)] text-[var(--mint)]' : 'bg-[var(--brand-soft)] text-[var(--brand)]'
@@ -750,13 +875,19 @@ export function WordsScreen() {
                       </span>
                       <button
                         type="button"
-                        onClick={() => setOpenGroup(isOpen ? '__none__' : grp.key)}
-                        className="min-w-0 flex-1 text-right"
+                        onClick={() =>
+                          setWordGroupPage({ title: grp.title, items: grp.items, lessonKey: lessonKey || undefined })
+                        }
+                        className="flex min-w-0 flex-1 items-center justify-between gap-2 text-right"
+                        aria-label={`فتح مجموعة ${grp.title}`}
                       >
-                        <div className="truncate text-sm font-extrabold text-[var(--brand)]">{grp.title}</div>
-                        <div className="mt-0.5 truncate text-[11px] font-bold text-[var(--text-muted)]">
-                          {toArabicDigits(grp.items.length)} كلمة{done ? ' · تم اجتياز الاختبار' : ''}
-                        </div>
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-extrabold text-[var(--brand)]">{grp.title}</span>
+                          <span className="mt-0.5 block truncate text-[11px] font-bold text-[var(--text-muted)]">
+                            {toArabicDigits(grp.items.length)} كلمة{done ? ' · تم اجتياز الاختبار' : ''}
+                          </span>
+                        </span>
+                        <ChevronLeft className="h-5 w-5 shrink-0 text-[var(--text-subtle)]" />
                       </button>
                       <button
                         type="button"
@@ -773,15 +904,7 @@ export function WordsScreen() {
                         <ClipboardCheck className="h-3.5 w-3.5" />
                         اختبار
                       </button>
-                      <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-[var(--text-subtle)] transition-transform ${isOpen ? 'rotate-180' : ''}`}
-                      />
                     </div>
-                    {isOpen && (
-                      <div className="grid grid-cols-2 gap-2.5 p-3 sm:grid-cols-3">
-                        {grp.items.map(renderWordCard)}
-                      </div>
-                    )}
                   </section>
                 );
               })}
@@ -819,70 +942,49 @@ export function WordsScreen() {
           {activeSentences.length === 0 ? (
             <div className="card-le p-8 text-center text-sm font-bold text-[var(--text-muted)]">جاري تحميل الجمل...</div>
           ) : (
-            activeSentences.map((grp, gi) => {
-              const isOpen = openGroup ? openGroup === grp.key : gi === 0;
-              return (
-                <section key={grp.key} className="card-le overflow-hidden">
-                  <div className="flex w-full items-center gap-2 bg-[var(--surface-soft)] px-2.5 py-2">
-                    <button
-                      type="button"
-                      onClick={() => setOpenGroup(isOpen ? '__none__' : grp.key)}
-                      className="flex min-w-0 flex-1 items-center justify-between gap-2 px-1.5 py-1 text-right"
-                    >
-                      <span className="truncate text-sm font-extrabold text-[var(--brand)]">{grp.label}</span>
-                      <span className="shrink-0 rounded-full bg-[var(--surface-2)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--text-muted)]">
+            activeSentences.map((grp) => (
+              <section key={grp.key} className="card-le p-3">
+                <div className="flex w-full items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setSentGroupPage({ label: grp.label, sentences: grp.sentences })}
+                    className="flex min-w-0 flex-1 items-center justify-between gap-2 text-right"
+                    aria-label={`فتح مجموعة ${grp.label}`}
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-extrabold text-[var(--brand)]">{grp.label}</span>
+                      <span className="mt-0.5 block truncate text-[11px] font-bold text-[var(--text-muted)]">
                         {toArabicDigits(grp.count)} جملة
                       </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const testable = grp.sentences.filter((s) => s.ar && s.en).slice(0, 10);
-                        if (testable.length === 0) {
-                          showFeedback({
-                            title: 'مفيش جمل للاختبار',
-                            message: 'هذه المجموعة لا تحتوي على جمل قابلة للاختبار.',
-                            tone: 'error',
-                          });
-                          return;
-                        }
-                        setSentTest({ label: grp.label, items: testable });
-                        setSentIdx(0);
-                        setSentAnswer('');
-                        setSentDone(false);
-                      }}
-                      className="flex shrink-0 items-center gap-1 rounded-lg bg-[var(--brand-soft)] px-2.5 py-1.5 text-[11px] font-extrabold text-[var(--brand)] transition-colors hover:brightness-95"
-                      aria-label={`اختبار جمل ${grp.label}`}
-                    >
-                      <ClipboardCheck className="h-3.5 w-3.5" />
-                      اختبار
-                    </button>
-                  </div>
-                  {isOpen && (
-                    <div className="divide-y divide-[var(--border)]">
-                      {grp.sentences.slice(0, 40).map((s) => (
-                        <div key={s.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                          <div className="min-w-0 flex-1">
-                            <div className="font-latin text-sm font-bold text-[var(--text)]" dir="ltr">
-                              {s.en}
-                            </div>
-                            {s.ar && <div className="mt-0.5 text-xs font-semibold text-[var(--text-muted)]">{s.ar}</div>}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => speakEnglish(s.en)}
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-soft)] text-[var(--brand)]"
-                            aria-label="نطق الجملة"
-                          >
-                            <Volume2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </section>
-              );
-            })
+                    </span>
+                    <ChevronLeft className="h-5 w-5 shrink-0 text-[var(--text-subtle)]" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const testable = grp.sentences.filter((s) => s.ar && s.en).slice(0, 10);
+                      if (testable.length === 0) {
+                        showFeedback({
+                          title: 'مفيش جمل للاختبار',
+                          message: 'هذه المجموعة لا تحتوي على جمل قابلة للاختبار.',
+                          tone: 'error',
+                        });
+                        return;
+                      }
+                      setSentTest({ label: grp.label, items: testable });
+                      setSentIdx(0);
+                      setSentAnswer('');
+                      setSentDone(false);
+                    }}
+                    className="flex shrink-0 items-center gap-1 rounded-lg bg-[var(--brand-soft)] px-2.5 py-1.5 text-[11px] font-extrabold text-[var(--brand)] transition-colors hover:brightness-95"
+                    aria-label={`اختبار جمل ${grp.label}`}
+                  >
+                    <ClipboardCheck className="h-3.5 w-3.5" />
+                    اختبار
+                  </button>
+                </div>
+              </section>
+            ))
           )}
         </div>
       )}

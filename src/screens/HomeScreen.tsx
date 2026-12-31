@@ -3,6 +3,7 @@ import {
   AudioLines,
   BookOpen,
   BookText,
+  ClipboardCheck,
   Flame,
   Headphones,
   Layers,
@@ -11,23 +12,25 @@ import {
   PenLine,
   Play,
   RotateCcw,
-  Settings,
+  Sparkles,
   Users,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
-import { loadBookLessons, loadTitles, loadZeroImages } from '@/lib/dataLoader';
-import { extractAllBookWords, isBookMode } from '@/lib/contentFilter';
+import { loadBookLessons, loadBusuu, loadTitles, loadZeroImages } from '@/lib/dataLoader';
+import { extractAllBookWords, extractBusuuWords, isBookMode, isBusuuMode } from '@/lib/contentFilter';
 import { getDueWords, getTodayPracticed, toArabicDigits } from '@/lib/srs';
 import { PageHeader, SectionTitle } from '@/components/ui/PageHeader';
 import { ProgressRing } from '@/components/ui/ProgressRing';
-import type { BookLesson, ZeroImgData } from '@/types';
+import type { BookLesson, BusuuData, ZeroImgData } from '@/types';
 
 export function HomeScreen() {
   const { state, words: platformWords, units, navigate } = useApp();
   const isBook = isBookMode(state.workMode);
+  const busuu = isBusuuMode(state.workMode);
   const [bookLessons, setBookLessons] = useState<Record<string, BookLesson>>({});
   const [titles, setTitles] = useState<Record<string, string>>({});
   const [zeroImg, setZeroImg] = useState<ZeroImgData | null>(null);
+  const [busuuData, setBusuuData] = useState<BusuuData | null>(null);
   const [courseTotals, setCourseTotals] = useState<Record<string, number>>({
     grammar: 23,
     reading: 16,
@@ -38,10 +41,11 @@ export function HomeScreen() {
   });
 
   useEffect(() => {
-    void Promise.all([loadBookLessons(), loadTitles(), loadZeroImages()]).then(([all, ti, zi]) => {
+    void Promise.all([loadBookLessons(), loadTitles(), loadZeroImages(), loadBusuu()]).then(([all, ti, zi, bu]) => {
       setBookLessons(all);
       setTitles(ti);
       setZeroImg(zi);
+      setBusuuData(bu);
       const counts: Record<string, number> = {};
       for (const l of Object.values(all)) {
         counts[l.course_key] = (counts[l.course_key] || 0) + 1;
@@ -50,15 +54,17 @@ export function HomeScreen() {
     });
   }, []);
 
+  const busuuWords = useMemo(() => extractBusuuWords(busuuData).flat, [busuuData]);
+
   const activeWords = useMemo(
-    () => (isBook ? extractAllBookWords(bookLessons, titles, zeroImg).flat : platformWords),
-    [isBook, bookLessons, titles, zeroImg, platformWords]
+    () => (busuu ? busuuWords : isBook ? extractAllBookWords(bookLessons, titles, zeroImg).flat : platformWords),
+    [busuu, busuuWords, isBook, bookLessons, titles, zeroImg, platformWords]
   );
 
   const practicedToday = getTodayPracticed(state);
   const dueCount = useMemo(() => getDueWords(activeWords, state).length, [activeWords, state]);
   const mistakesCount = Object.keys(state.mistakes).length;
-  const totalWords = activeWords.length || (isBook ? 1066 : 1183);
+  const totalWords = activeWords.length || (busuu ? 323 : isBook ? 1066 : 1183);
   const seenWords = activeWords.filter((w) => (state.words[String(w.id)]?.seen || 0) > 0).length;
   const vocabPct = Math.round((seenWords / Math.max(1, totalWords)) * 100);
 
@@ -70,6 +76,10 @@ export function HomeScreen() {
 
   const unitsDone = units.filter((u) => state.lessons[`unit:${u.id}`]?.done).length;
   const unitsPct = Math.round((unitsDone / Math.max(1, units.length || 45)) * 100);
+
+  const busuuLessonsTotal = busuuData?.chapters.reduce((a, c) => a + c.lessons.length, 0) || 319;
+  const busuuDone = Object.keys(state.lessons).filter((id) => id.startsWith('busuu:') && state.lessons[id]?.done).length;
+  const busuuPct = Math.round((busuuDone / Math.max(1, busuuLessonsTotal)) * 100);
 
   const bookSkills = [
     {
@@ -173,12 +183,63 @@ export function HomeScreen() {
     },
   ];
 
-  const skills = isBook ? bookSkills : platformSkills;
+  const busuuSkills = [
+    {
+      key: 'vocab',
+      title: 'مفردات',
+      stat: `${toArabicDigits(vocabPct)}% مكتمل`,
+      icon: BookOpen,
+      tone: 'bg-[var(--brand-soft)] text-[var(--brand)]',
+      onClick: () => navigate('words'),
+    },
+    {
+      key: 'lessons',
+      title: 'الدروس',
+      stat: `${toArabicDigits(busuuPct)}% مكتمل`,
+      icon: Layers,
+      tone: 'bg-[var(--sky-soft)] text-[var(--sky)]',
+      onClick: () => navigate('skills'),
+    },
+    {
+      key: 'listen',
+      title: 'استماع',
+      stat: 'بطاقات نطق',
+      icon: Headphones,
+      tone: 'bg-[var(--amber-soft)] text-[var(--amber)]',
+      onClick: () => navigate('skills'),
+    },
+    {
+      key: 'quizzes',
+      title: 'اختبارات',
+      stat: 'بنك أسئلة',
+      icon: ClipboardCheck,
+      tone: 'bg-[var(--mint-soft)] text-[var(--mint)]',
+      onClick: () => navigate('rooms'),
+    },
+    {
+      key: 'games',
+      title: 'الألعاب',
+      stat: '١٠ ألعاب',
+      icon: Sparkles,
+      tone: 'bg-[var(--rose-soft)] text-[var(--rose)]',
+      onClick: () => navigate('play'),
+    },
+    {
+      key: 'coach',
+      title: 'تحدّث',
+      stat: 'مدرّب آلي',
+      icon: Mic,
+      tone: 'bg-[var(--brand-soft)] text-[var(--brand)]',
+      onClick: () => navigate('coach'),
+    },
+  ];
+
+  const skills = busuu ? busuuSkills : isBook ? bookSkills : platformSkills;
 
   const totalBookLessons = Object.keys(bookLessons).length || 92;
   const doneBookLessons = Object.keys(bookLessons).filter((id) => state.lessons[id]?.done).length;
-  const completedLessons = isBook ? doneBookLessons : unitsDone;
-  const totalLessons = isBook ? totalBookLessons : units.length || 45;
+  const completedLessons = busuu ? busuuDone : isBook ? doneBookLessons : unitsDone;
+  const totalLessons = busuu ? busuuLessonsTotal : isBook ? totalBookLessons : units.length || 45;
 
   return (
     <div className="flex flex-col gap-5">
@@ -186,20 +247,10 @@ export function HomeScreen() {
         title="تقدّمك"
         subtitle={`أهلاً يا ${state.displayName} · كل مهاراتك في مكان واحد`}
         actions={
-          <>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--amber-soft)] px-3 py-1.5 text-xs font-extrabold text-[var(--amber)]">
-              <Flame className="h-3.5 w-3.5 fill-current" />
-              <span>{toArabicDigits(state.streak)} أيام متتالية</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate('settings')}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] lg:hidden"
-              aria-label="الإعدادات"
-            >
-              <Settings className="h-4 w-4" />
-            </button>
-          </>
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--amber-soft)] px-3 py-1.5 text-xs font-extrabold text-[var(--amber)]">
+            <Flame className="h-3.5 w-3.5 fill-current" />
+            <span>{toArabicDigits(state.streak)} أيام متتالية</span>
+          </div>
         }
       />
 
@@ -215,9 +266,11 @@ export function HomeScreen() {
           <div className="flex flex-1 flex-col items-start">
             <h2 className="text-xl font-extrabold sm:text-2xl">جلستك النهاردة</h2>
             <p className="mt-1 text-xs font-semibold text-white/85 sm:text-sm">
-              {isBook
-                ? `وضع الكتاب · واقف عند ${toArabicDigits(completedLessons)} من ${toArabicDigits(totalLessons)} حلقة`
-                : `وضع المنصة · واقف عند ${toArabicDigits(completedLessons)} من ${toArabicDigits(totalLessons)} وحدة`}
+              {busuu
+                ? `وضع بوسو · واقف عند ${toArabicDigits(completedLessons)} من ${toArabicDigits(totalLessons)} درس`
+                : isBook
+                  ? `وضع الكتاب · واقف عند ${toArabicDigits(completedLessons)} من ${toArabicDigits(totalLessons)} حلقة`
+                  : `وضع المنصة · واقف عند ${toArabicDigits(completedLessons)} من ${toArabicDigits(totalLessons)} وحدة`}
             </p>
             <button
               type="button"
@@ -266,10 +319,10 @@ export function HomeScreen() {
             </button>
           }
         >
-          {isBook ? 'مهارات الكتاب' : 'مسارات المنصة'}
+          {busuu ? 'مهارات بوسو' : isBook ? 'مهارات الكتاب' : 'مسارات المنصة'}
         </SectionTitle>
 
-        <div className="stagger grid grid-cols-3 gap-3 sm:gap-4">
+        <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
           {skills.map((sk) => {
             const Icon = sk.icon;
             return (
