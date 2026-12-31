@@ -6,6 +6,7 @@ import { FeedbackModal } from '@/components/ui/FeedbackModal';
 import { SplashScreen } from '@/components/ui/SplashScreen';
 import { Celebration } from '@/components/ui/Celebration';
 import { InstallPrompt } from '@/components/ui/InstallPrompt';
+import { PushNudge } from '@/components/ui/PushNudge';
 import { LogoMark } from '@/components/ui/Logo';
 import { AuthScreen } from '@/screens/AuthScreen';
 import { HomeScreen } from '@/screens/HomeScreen';
@@ -67,6 +68,8 @@ function AppRouter() {
           </button>
         </div>
       )}
+
+      <PushNudge />
 
       {route === 'home' && <HomeScreen />}
       {route === 'skills' && <SkillsScreen />}

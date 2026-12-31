@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Bell,
   BellOff,
@@ -19,6 +19,19 @@ export function SettingsScreen() {
   const { state, user, updateState, toggleTheme, signOut, showFeedback, syncing } = useApp();
   const [pushPerm, setPushPerm] = useState(() => getPushPermission());
   const [pushBusy, setPushBusy] = useState(false);
+
+  // تحقق من الحالة الفعلية عند فتح الشاشة — الـstate الأولي ممكن يكون قديم
+  useEffect(() => {
+    setPushPerm(getPushPermission());
+    // لو الإذن ممنوح تحقق كمان إن الـsubscription موجودة فعلاً
+    if (getPushPermission() === 'granted' && 'serviceWorker' in navigator) {
+      void navigator.serviceWorker.ready.then((reg) =>
+        reg.pushManager.getSubscription().then((sub) => {
+          if (!sub) setPushPerm('default');
+        })
+      );
+    }
+  }, []);
 
   return (
     <div className="flex flex-col gap-5">
@@ -81,12 +94,12 @@ export function SettingsScreen() {
             </div>
           </div>
 
-          {/* Push Notifications (for 10-min session reminders + start pings + delay 5 min) */}
+          {/* Push Notifications */}
           <div className="flex items-center justify-between gap-3 p-4">
             <div>
-              <div className="text-sm font-extrabold text-[var(--text)]">إشعارات الجلسات والغرف</div>
+              <div className="text-sm font-extrabold text-[var(--text)]">إشعارات التطبيق</div>
               <div className="text-xs font-semibold text-[var(--text-muted)]">
-                تذكير قبل الجلسة بـ ١٠ دقايق، وعند بدئها، ولما صديقك يقول «استنوني ٥ دقايق»
+                رسائل الغرف، تذكيرات الجلسات، والأخبار — حتى لو التطبيق مقفول
               </div>
             </div>
             <button

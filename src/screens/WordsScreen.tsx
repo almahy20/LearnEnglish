@@ -6,7 +6,6 @@ import {
   ChevronLeft,
   ClipboardCheck,
   Lock,
-  RotateCcw,
   Search,
   Volume2,
 } from 'lucide-react';
@@ -69,7 +68,7 @@ export function WordsScreen() {
   const [answer, setAnswer] = useState('');
   const [sessionDone, setSessionDone] = useState(false);
   // نطاق اختبار درس/مجموعة معيّنة (كلمات أو جمل)
-  const [wordScope, setWordScope] = useState<{ title: string; words: EnhancedWordItem[]; lessonKey?: string } | null>(null);
+  const [wordScope, setWordScope] = useState<{ title: string; words: EnhancedWordItem[]; lessonKey?: string; sents?: UnitSentence[] } | null>(null);
   const [sessionErrors, setSessionErrors] = useState(0);
   const [sentTest, setSentTest] = useState<{ label: string; items: UnitSentence[] } | null>(null);
   const [sentIdx, setSentIdx] = useState(0);
@@ -324,14 +323,6 @@ export function WordsScreen() {
             <button type="button" disabled={!sentAnswer.trim()} onClick={handleCheck} className="btn-brand btn-shine flex-1 py-3.5 text-sm disabled:opacity-60">
               تحقّق
             </button>
-            <button
-              type="button"
-              onClick={() => speakEnglish(current.en)}
-              className="flex h-[50px] w-[50px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] text-[var(--brand)]"
-              aria-label="اسمع الجملة"
-            >
-              <Volume2 className="h-5 w-5" />
-            </button>
           </div>
         </div>
       </div>
@@ -345,6 +336,18 @@ export function WordsScreen() {
       const scopeTotal = wordScope?.words.length ?? 0;
       const scoped = Boolean(wordScope?.lessonKey) && scopeTotal > 0;
       const passedScoped = scoped && sessionErrors <= Math.floor(scopeTotal * 0.2);
+      const pendingSents = wordScope?.sents?.filter((s) => s.ar && s.en) ?? [];
+
+      // لو في جمل في الدرس وخلّص الكلمات، انتقل لاختبار الجمل تلقائياً
+      if (passedScoped && pendingSents.length > 0) {
+        setSentTest({ label: wordScope!.title, items: pendingSents.slice(0, 10) });
+        setSentIdx(0);
+        setSentAnswer('');
+        setSentDone(false);
+        setSessionDone(false);
+        setWordScope((prev) => prev ? { ...prev, sents: [] } : prev);
+        return null;
+      }
       return (
         <div className="card-le p-8 text-center">
           <div
@@ -513,14 +516,6 @@ export function WordsScreen() {
                 <button type="button" disabled={!answer.trim()} onClick={handleCheck} className="btn-brand btn-shine flex-1 py-3.5 text-sm disabled:opacity-60">
                   تحقّق
                 </button>
-                <button
-                  type="button"
-                  onClick={() => speakEnglish(current.en)}
-                  className="flex h-[50px] w-[50px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] text-[var(--brand)]"
-                  aria-label="اسمع تلميح النطق"
-                >
-                  <Volume2 className="h-5 w-5" />
-                </button>
               </div>
               {sessionMode === 'review' && (
                 <button
@@ -554,10 +549,6 @@ export function WordsScreen() {
     );
   }
 
-  const dueCount = getDueWords(
-    activeWords.filter((w) => completedGroupWordIds.has(String(w.id))),
-    state
-  ).length;
   const totalSentences = activeSentences.reduce((sum, g) => sum + g.count, 0);
 
   // مفتاح الدرس المقابل لمجموعة الكلمات (كتاب: ep:lessonId · منصة: unit:u.id)
@@ -637,10 +628,13 @@ export function WordsScreen() {
             <button
               type="button"
               onClick={() => {
+                // جمل الدرس من activeSentences بنفس الـkey
+                const grpSents = activeSentences.find((g) => g.key === `ep:${wordGroupPage.lessonKey}` || g.key === `busuu:${wordGroupPage.lessonKey}` || g.key === wordGroupPage.lessonKey)?.sentences ?? [];
                 setWordScope({
                   title: wordGroupPage.title,
                   words: wordGroupPage.items,
                   lessonKey: wordGroupPage.lessonKey,
+                  sents: grpSents,
                 });
                 setSessionMode('test');
                 setIdx(0);
@@ -786,7 +780,7 @@ export function WordsScreen() {
 
       {tab === 'words' ? (
         <>
-          <div className="stagger grid grid-cols-3 gap-2.5">
+          <div className="stagger grid grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={() => {
@@ -798,19 +792,6 @@ export function WordsScreen() {
               className="btn-brand btn-shine px-2 py-3 text-xs"
             >
               تعلّم جديد
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setWordScope(null);
-                setSessionMode('review');
-                setIdx(0);
-                setSessionDone(false);
-              }}
-              className="flex items-center justify-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2 py-3 text-xs font-extrabold text-[var(--brand)]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>مراجعة ({toArabicDigits(dueCount)})</span>
             </button>
             <button
               type="button"
@@ -892,7 +873,8 @@ export function WordsScreen() {
                       <button
                         type="button"
                         onClick={() => {
-                          setWordScope({ title: grp.title, words: grp.items, lessonKey: lessonKey || undefined });
+                          const grpSents = activeSentences.find((g) => g.key === `ep:${lessonKey}` || g.key === `busuu:${lessonKey}` || g.key === lessonKey)?.sentences ?? [];
+                          setWordScope({ title: grp.title, words: grp.items, lessonKey: lessonKey || undefined, sents: grpSents });
                           setSessionMode('test');
                           setIdx(0);
                           setAnswer('');

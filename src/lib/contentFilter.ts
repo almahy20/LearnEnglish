@@ -353,8 +353,6 @@ export function extractBusuuWords(busuu: BusuuData | null): { flat: EnhancedWord
         ta: `فصل ${ch.n} · ${ch.titleAr || ch.titleEn} · ${label}`,
         en: w.en,
         ar: w.ar,
-        img: w.img,
-        imgFit: 'cover',
         ep: l.id,
         epNum: l.n,
       }));

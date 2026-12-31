@@ -1047,9 +1047,20 @@ function BusuuLessonView({
       {/* teach / speak — بطاقة كلمة */}
       {(card.t === 'teach' || card.t === 'speak') && (
         <div className="card-le p-6 text-center">
-          {card.img ? (
-            <img src={card.img} alt="" loading="lazy" decoding="async" className="mx-auto h-40 w-40 rounded-2xl object-cover" />
-          ) : null}
+          {(() => {
+            const word = ('en' in card ? card.en : card.text) || '';
+            const letter = word.trim()[0]?.toUpperCase() || '?';
+            const colors = ['#5B4BE0','#7C3AED','#2563EB','#0891B2','#059669','#D97706','#DC2626','#DB2777'];
+            const bg = colors[letter.charCodeAt(0) % colors.length];
+            return (
+              <div
+                className="mx-auto flex h-40 w-40 items-center justify-center rounded-2xl font-latin font-extrabold text-white"
+                style={{ backgroundColor: bg, fontSize: '5rem', lineHeight: 1 }}
+              >
+                {letter}
+              </div>
+            );
+          })()}
           <div className="mt-4 font-latin text-3xl font-extrabold text-[var(--brand)]" dir="ltr">
             {'en' in card ? card.en : card.text}
           </div>
