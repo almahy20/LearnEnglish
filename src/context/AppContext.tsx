@@ -284,6 +284,31 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setRoute(nextRoute);
     setNavParams(params);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    // أضف entry في history عشان زر الرجوع يشتغل
+    window.history.pushState({ route: nextRoute, params }, '', window.location.pathname);
+  }, []);
+
+  // استمع لزر الرجوع في الموبايل
+  useEffect(() => {
+    // entry أولي عشان يكون فيه حاجة نرجعلها
+    window.history.replaceState({ route: 'home', params: {} }, '', window.location.pathname);
+
+    const handlePop = (e: PopStateEvent) => {
+      const prev = e.state as { route: RouteKey; params: NavParams } | null;
+      if (prev?.route) {
+        setRoute(prev.route);
+        setNavParams(prev.params || {});
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      } else {
+        // مفيش history قبلها — ارجع للهوم
+        setRoute('home');
+        setNavParams({});
+        window.history.replaceState({ route: 'home', params: {} }, '', window.location.pathname);
+      }
+    };
+
+    window.addEventListener('popstate', handlePop);
+    return () => window.removeEventListener('popstate', handlePop);
   }, []);
 
   const showFeedback = useCallback((modal: Omit<FeedbackModalState, 'open'>) => {

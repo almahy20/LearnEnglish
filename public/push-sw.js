@@ -16,8 +16,8 @@ self.addEventListener('push', (event) => {
     badge: './icon.svg',
     dir: 'rtl',
     lang: 'ar',
-    tag: data.tag || 'le-push',
-    renotify: true,
+    tag: data.tag || ('le-' + Date.now()),
+    renotify: false,
     data: { url: data.url || './' },
   };
 

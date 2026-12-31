@@ -1029,16 +1029,24 @@ export function RoomsScreen() {
                   );
                 }
                 const mine = m.user_id === user?.id;
+                const isLeader = !mine && sortedMembers[0]?.user_id === m.user_id && sortedMembers[0]?.competition_points > 0;
                 return (
                   <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
                     <div
                       className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm shadow-xs ${
                         mine
                           ? 'rounded-bl-sm bg-[var(--brand)] text-white'
-                          : 'rounded-br-sm bg-[var(--surface-2)] text-[var(--text)]'
+                          : isLeader
+                            ? 'rounded-br-sm border border-amber-400/60 bg-gradient-to-br from-amber-50 to-yellow-100 text-[var(--text)] shadow-[0_0_12px_rgba(245,158,11,0.35)] dark:from-amber-900/40 dark:to-yellow-900/30'
+                            : 'rounded-br-sm bg-[var(--surface-2)] text-[var(--text)]'
                       }`}
                     >
-                      {!mine && <div className="mb-0.5 text-[10px] font-extrabold text-[var(--brand)]">{m.sender_name}</div>}
+                      {!mine && (
+                        <div className="mb-0.5 flex items-center gap-1 text-[10px] font-extrabold">
+                          {isLeader && <span className="text-amber-500">👑</span>}
+                          <span className={isLeader ? 'text-amber-600 dark:text-amber-400' : 'text-[var(--brand)]'}>{m.sender_name}</span>
+                        </div>
+                      )}
                       <div className="whitespace-pre-wrap font-semibold leading-relaxed">{m.body}</div>
                       <div
                         className={`mt-1 text-left text-[10px] font-semibold ${mine ? 'text-white/75' : 'text-[var(--text-subtle)]'}`}
