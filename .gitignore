@@ -1,2 +1,8 @@
 node_modules
-node_modules
+dist
+dist-ssr
+*.local
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+.screenshots
+.DS_Store
