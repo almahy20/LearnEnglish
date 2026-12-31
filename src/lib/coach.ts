@@ -62,12 +62,18 @@ export async function askCoach(
       error?: string;
       message?: string;
       retry_after?: number;
+      limit?: number;
+      daily?: boolean;
     } | null;
 
     if (!res.ok) {
       if (res.status === 429 || json?.error === 'rate_limited') {
+        if (json?.daily) {
+          const hrs = Math.max(1, Math.ceil((json?.retry_after || 86400) / 3600));
+          return { ok: false, error: `خلصت رسائل النهاردة (${json?.limit ?? 30} رسالة/يوم) — جرّب بعد ${hrs} ساعة.` };
+        }
         const mins = Math.max(1, Math.ceil((json?.retry_after || 600) / 60));
-        return { ok: false, error: `وصلت للحد المسموح (٤٠ رسالة/ساعة) — جرّب بعد ${mins} دقيقة.` };
+        return { ok: false, error: `وصلت للحد المسموح مؤقتاً — جرّب بعد ${mins} دقيقة.` };
       }
       if (res.status === 401) {
         return { ok: false, error: 'انتهت جلسة الدخول — سجّل دخول تاني.' };
