@@ -26,7 +26,7 @@ import {
   loadZeroImages,
 } from '@/lib/dataLoader';
 import { findZeroImg, type RawBookExerciseItem, type RawBookLesson } from '@/lib/contentFilter';
-import { softMatchAnswer, toArabicDigits } from '@/lib/srs';
+import { shuffle, softMatchAnswer, toArabicDigits } from '@/lib/srs';
 import { speakEnglish } from '@/lib/audio';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { MicButton } from '@/components/ui/MicButton';
@@ -982,9 +982,9 @@ function BusuuLessonView({
   const card = lesson?.cards[idx];
   const total = lesson?.cards.length || 0;
 
-  const orderTokens = useMemo(() => (card && card.t === 'order' ? [...card.tokens].sort(() => Math.random() - 0.5) : []), [card]);
-  const matchLeftCol = useMemo(() => (card && card.t === 'match' ? card.pairs.map((p) => p[0]).sort(() => Math.random() - 0.5) : []), [card]);
-  const matchRightCol = useMemo(() => (card && card.t === 'match' ? card.pairs.map((p) => p[1]).sort(() => Math.random() - 0.5) : []), [card]);
+  const orderTokens = useMemo(() => (card && card.t === 'order' ? shuffle(card.tokens) : []), [card]);
+  const matchLeftCol = useMemo(() => (card && card.t === 'match' ? shuffle(card.pairs.map((p) => p[0])) : []), [card]);
+  const matchRightCol = useMemo(() => (card && card.t === 'match' ? shuffle(card.pairs.map((p) => p[1])) : []), [card]);
 
   function resetCard() {
     setTyped('');

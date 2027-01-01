@@ -458,7 +458,7 @@ export function duckMusic(active: boolean): void {
 
 function tick(): void {
   const ctx = getAudioContext();
-  if (!ctx || !currentTrack || !musicGain || !isAudioEnabled()) return;
+  if (!ctx || ctx.state === 'closed' || !currentTrack || !musicGain || !isAudioEnabled()) return;
   const track = TRACKS[currentTrack];
   const stepDur = 30 / track.bpm;
   const t = ctx.currentTime + 0.04;

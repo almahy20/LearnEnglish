@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, NotebookPen, RotateCcw, Sparkles, Trash2, Volume2 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { loadBookLessons, loadTitles, loadZeroImages } from '@/lib/dataLoader';
 import { extractAllBookWords } from '@/lib/contentFilter';
-import { softMatchAnswer, toArabicDigits } from '@/lib/srs';
+import { shuffle, softMatchAnswer, toArabicDigits } from '@/lib/srs';
 import { speakEnglish } from '@/lib/audio';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { MicButton } from '@/components/ui/MicButton';
@@ -35,6 +35,12 @@ export function MistakesScreen() {
   const [picked, setPicked] = useState<string | null>(null);
   const [result, setResult] = useState<'ok' | 'bad' | null>(null);
   const [startCount, setStartCount] = useState(0);
+  const revealTimer = useRef<number | null>(null);
+
+  // نظّف المؤقّت المعلّق عند مغادرة الشاشة
+  useEffect(() => () => {
+    if (revealTimer.current) window.clearTimeout(revealTimer.current);
+  }, []);
 
   useEffect(() => {
     void Promise.all([loadBookLessons(), loadTitles(), loadZeroImages()]).then(([bl, ti, zi]) => {
@@ -108,7 +114,7 @@ export function MistakesScreen() {
     while (pick.length < 3 && pool.length > 0) {
       pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     }
-    return [curWord.en, ...pick].sort(() => Math.random() - 0.5);
+    return shuffle([curWord.en, ...pick]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [curId, allEns]);
 
@@ -124,7 +130,7 @@ export function MistakesScreen() {
       right: expected,
       reason: ok ? '' : 'راجعها مرة كمان لحد ما تثبت',
     });
-    window.setTimeout(() => {
+    revealTimer.current = window.setTimeout(() => {
       setPicked(null);
       setResult(null);
       setTyped('');

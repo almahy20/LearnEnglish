@@ -1,4 +1,15 @@
-import { PUSH_FN_URL, SUPABASE_ANON_KEY } from './supabase';
+import { PUSH_FN_URL, SUPABASE_ANON_KEY, supabase } from './supabase';
+
+/* توكن الجلسة الحالي — دالة push بقت تتحقق منه ومش بتثق في user_id الجاي من العميل */
+async function authHeaders(): Promise<Record<string, string>> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
 
 // VAPID public key — لازم يطابق VAPID_PUBLIC_KEY في أسرار دالة push.
 export const VAPID_PUBLIC_KEY =
@@ -60,6 +71,7 @@ export async function subscribeToPush(userId: string): Promise<{ ok: boolean; me
       headers: {
         'Content-Type': 'application/json',
         apikey: SUPABASE_ANON_KEY,
+        ...(await authHeaders()),
       },
       body: JSON.stringify({
         action: 'subscribe',
@@ -98,6 +110,7 @@ export async function unsubscribeFromPush(): Promise<{ ok: boolean }> {
       headers: {
         'Content-Type': 'application/json',
         apikey: SUPABASE_ANON_KEY,
+        ...(await authHeaders()),
       },
       body: JSON.stringify({ action: 'unsubscribe', endpoint }),
     });

@@ -24,6 +24,28 @@ import { pullProgressFromCloud, pushProgressToCloud } from '@/lib/sync';
 import { playTone, setAudioEnabled } from '@/lib/audio';
 import { emitCelebration } from '@/lib/celebrate';
 
+/* مفتاح تخزين جلسة Supabase (لازم يطابق storageKey في src/lib/supabase.ts) */
+const AUTH_STORAGE_KEY = 'le.supabase.auth';
+
+/* الشاشات المعروفة — بنستخدمها للتنقّل من الإشعارات (deep-link) */
+const ROUTES: RouteKey[] = [
+  'home', 'skills', 'lesson', 'words', 'coach', 'play', 'game', 'rooms', 'progress', 'mistakes', 'settings',
+];
+
+/* يقرأ الجلسة المحفوظة من localStorage بشكل متزامن — عشان التطبيق يفتح أوفلاين
+   من غير ما يستنّى أي نداء شبكة، فالمستخدم المسجّل يدخل حتى بدون إنترنت. */
+function readStoredSession(): Session | null {
+  try {
+    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Session | null;
+    if (parsed && parsed.access_token && parsed.user && parsed.user.id) return parsed;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 interface NavParams {
   course?: string;
   lessonId?: string;
@@ -129,21 +151,55 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Auth listener (Mandatory Supabase Login)
+  // Auth listener (Mandatory Supabase Login) — أوفلاين-أولاً:
+  // نعتمد الجلسة المحفوظة فوراً، ونفحص السحابة في الخلفية بمهلة قصيرة،
+  // عشان التطبيق مايتعلّقش على شاشة التحميل لما الجهاز يبقى بدون إنترنت.
   useEffect(() => {
     let active = true;
-    supabase.auth.getSession().then(({ data }) => {
+    let settled = false;
+
+    const apply = (next: Session | null) => {
       if (!active) return;
-      setSession(data.session ?? null);
+      setSession(next);
       setAuthLoading(false);
-    });
+    };
+    const finishOnline = (next: Session | null) => {
+      if (settled) return;
+      settled = true;
+      apply(next);
+    };
+    const finishOffline = () => {
+      if (settled) return;
+      settled = true;
+      apply(readStoredSession());
+    };
+
+    // فيه جلسة محفوظة؟ افتح التطبيق على طول من غير انتظار الشبكة.
+    const cached = readStoredSession();
+    if (cached) apply(cached);
+
+    // لو النداء اتعلّق (أوفلاين)، اكمل بالجلسة المحلية بعد مهلة قصيرة.
+    const timer = window.setTimeout(finishOffline, 2500);
+
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        window.clearTimeout(timer);
+        finishOnline(data.session ?? null);
+      })
+      .catch(() => {
+        window.clearTimeout(timer);
+        finishOffline();
+      });
+
     const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!active) return;
-      setSession(nextSession ?? null);
-      setAuthLoading(false);
+      settled = true;
+      apply(nextSession ?? null);
     });
     return () => {
       active = false;
+      window.clearTimeout(timer);
       sub.subscription.unsubscribe();
     };
   }, []);
@@ -181,7 +237,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [session?.user?.id, session?.user?.email, session?.user?.user_metadata]);
+  }, [session?.user?.id]);
 
   const scheduleCloudPush = useCallback((uid: string) => {
     if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
@@ -290,8 +346,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // استمع لزر الرجوع في الموبايل
   useEffect(() => {
+    // لو التطبيق اتفتح من إشعار (مثلاً #/rooms)، ابدأ من الشاشة المطلوبة
+    const hash = window.location.hash.replace(/^#\/?/, '').trim();
+    const startRoute = (ROUTES as string[]).includes(hash) ? (hash as RouteKey) : 'home';
+
     // entry أولي عشان يكون فيه حاجة نرجعلها
-    window.history.replaceState({ route: 'home', params: {} }, '', window.location.pathname);
+    window.history.replaceState({ route: startRoute, params: {} }, '', window.location.pathname);
+    if (startRoute !== 'home') setRoute(startRoute);
 
     const handlePop = (e: PopStateEvent) => {
       const prev = e.state as { route: RouteKey; params: NavParams } | null;

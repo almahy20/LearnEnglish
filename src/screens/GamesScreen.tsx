@@ -33,7 +33,7 @@ import {
 import { PageHeader, SectionTitle } from '@/components/ui/PageHeader';
 import { speakEnglish } from '@/lib/audio';
 import { sfx } from '@/lib/gameAudio';
-import { toArabicDigits } from '@/lib/srs';
+import { shuffle, toArabicDigits } from '@/lib/srs';
 import {
   ChoiceButton,
   GameHud,
@@ -290,7 +290,7 @@ interface GameProps {
 }
 
 function sampleWords(pool: WordItem[], count: number): WordItem[] {
-  return [...pool].sort(() => Math.random() - 0.5).slice(0, count);
+  return shuffle(pool).slice(0, count);
 }
 
 /* 1. True Flip-Card Memory Pairs Game */
@@ -302,6 +302,12 @@ function FlipPairsGame({ words, onBack, onGrade }: GameProps) {
   const [solved, setSolved] = useState<Set<number>>(new Set());
   const [moves, setMoves] = useState(0);
   const [seconds, setSeconds] = useState(0);
+  const timeoutRef = useRef<number | null>(null);
+
+  // نظّف أي مؤقّت معلّق عند مغادرة اللعبة
+  useEffect(() => () => {
+    if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+  }, []);
 
   const deck = useMemo(() => {
     const picked = sampleWords(words, 4);
@@ -309,7 +315,7 @@ function FlipPairsGame({ words, onBack, onGrade }: GameProps) {
       { key: `en-${w.id}`, wordId: w.id, text: w.en, lang: 'en' as const },
       { key: `ar-${w.id}`, wordId: w.id, text: w.ar, lang: 'ar' as const },
     ]);
-    return cards.sort(() => Math.random() - 0.5);
+    return shuffle(cards);
   }, [words, seed]);
 
   const done = solved.size === 4 && deck.length > 0;
@@ -337,7 +343,7 @@ function FlipPairsGame({ words, onBack, onGrade }: GameProps) {
         setSolved((prev) => new Set(prev).add(c1.wordId));
         setFlipped([]);
       } else {
-        window.setTimeout(() => setFlipped([]), 760);
+        timeoutRef.current = window.setTimeout(() => setFlipped([]), 760);
       }
     }
   }
@@ -412,6 +418,12 @@ function RainGame({ words, onBack, onGrade }: GameProps) {
   const [dropPct, setDropPct] = useState(4);
   const [paused, setPaused] = useState(false);
   const [result, setResult] = useState<{ picked: number; ok: boolean } | null>(null);
+  const timeoutRef = useRef<number | null>(null);
+
+  // نظّف أي مؤقّت معلّق عند مغادرة اللعبة
+  useEffect(() => () => {
+    if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+  }, []);
 
   const deck = useMemo(() => sampleWords(words, 24), [words, seed]);
   const current = deck[round % Math.max(1, deck.length)];
@@ -436,7 +448,7 @@ function RainGame({ words, onBack, onGrade }: GameProps) {
 
   const options = useMemo(() => {
     if (!current) return [];
-    return [current, ...sampleWords(words.filter((w) => w.id !== current.id), 3)].sort(() => Math.random() - 0.5);
+    return shuffle([current, ...sampleWords(words.filter((w) => w.id !== current.id), 3)]);
   }, [current, words]);
 
   function pick(opt: WordItem) {
@@ -450,7 +462,7 @@ function RainGame({ words, onBack, onGrade }: GameProps) {
       sfx('heartLost');
       setLives((l) => Math.max(0, l - 1));
     }
-    window.setTimeout(() => {
+    timeoutRef.current = window.setTimeout(() => {
       setResult(null);
       setPaused(false);
       setDropPct(4);
@@ -557,7 +569,7 @@ function BossGame({ words, onBack, onGrade }: GameProps) {
   const current = deck[round % Math.max(1, deck.length)];
   const options = useMemo(() => {
     if (!current) return [];
-    return [current, ...sampleWords(words.filter((w) => w.id !== current.id), 3)].sort(() => Math.random() - 0.5);
+    return shuffle([current, ...sampleWords(words.filter((w) => w.id !== current.id), 3)]);
   }, [current, words]);
 
   const busy = outcome !== null || fx === 'dying' || fx === 'glory';
@@ -703,9 +715,15 @@ function MatchGame({ words, onBack, onGrade }: GameProps) {
   const [matched, setMatched] = useState<Set<number>>(new Set());
   const [feedback, setFeedback] = useState<{ en: number; ar: number; ok: boolean } | null>(null);
   const [moves, setMoves] = useState(0);
+  const timeoutRef = useRef<number | null>(null);
+
+  // نظّف أي مؤقّت معلّق عند مغادرة اللعبة
+  useEffect(() => () => {
+    if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+  }, []);
 
   const items = useMemo(() => sampleWords(words, 4), [words, seed]);
-  const arList = useMemo(() => [...items].sort(() => Math.random() - 0.5), [items]);
+  const arList = useMemo(() => shuffle(items), [items]);
   const done = matched.size === items.length && items.length > 0;
 
   function pickAr(w: WordItem) {
@@ -715,7 +733,7 @@ function MatchGame({ words, onBack, onGrade }: GameProps) {
     session.register(ok);
     setMoves((m) => m + 1);
     setFeedback({ en: selEn, ar: w.id, ok });
-    window.setTimeout(() => {
+    timeoutRef.current = window.setTimeout(() => {
       setFeedback(null);
       if (ok) setMatched((prev) => new Set(prev).add(w.id));
       setSelEn(null);
@@ -826,12 +844,10 @@ function MissingLetterGame({ words, onBack, onGrade }: GameProps) {
   const hiddenIdx = current ? Math.min(current.en.length - 2, Math.max(1, Math.floor(current.en.length / 2))) : 1;
   const answerChar = current ? current.en[hiddenIdx].toLowerCase() : 'a';
   const letterOpts = useMemo(() => {
-    const distractors = 'abcdefghijklmnopqrstuvwxyz'
-      .split('')
-      .filter((c) => c !== answerChar)
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 3);
-    return [answerChar, ...distractors].sort(() => Math.random() - 0.5);
+    const distractors = shuffle(
+      'abcdefghijklmnopqrstuvwxyz'.split('').filter((c) => c !== answerChar)
+    ).slice(0, 3);
+    return shuffle([answerChar, ...distractors]);
   }, [answerChar]);
   const masked = current ? `${current.en.slice(0, hiddenIdx)}_${current.en.slice(hiddenIdx + 1)}` : '';
   const done = deck.length > 0 && round >= deck.length;
@@ -909,9 +925,7 @@ function ListenGame({ words, similarMode, onBack, onGrade }: GameProps & { simil
     const pool = similarMode
       ? words.filter((w) => w.id !== current.id && (w.en[0] === current.en[0] || Math.abs(w.en.length - current.en.length) <= 1))
       : words.filter((w) => w.id !== current.id);
-    return [current, ...sampleWords(pool.length >= 3 ? pool : words.filter((w) => w.id !== current.id), 3)].sort(
-      () => Math.random() - 0.5
-    );
+    return shuffle([current, ...sampleWords(pool.length >= 3 ? pool : words.filter((w) => w.id !== current.id), 3)]);
   }, [current, words, similarMode]);
 
   const play = useCallback(() => {
@@ -1025,13 +1039,13 @@ function GrammarQuizGame({
       // أسئلة من دروس بوسو المكتملة فقط (مع احتياطي لو مفيش محتوى مكتمل)
       const scoped = extractBusuuQuizItems(busuu, completedBusuuLessonIds);
       const base = scoped.length >= 6 ? scoped : extractBusuuQuizItems(busuu);
-      setItems(base.sort(() => Math.random() - 0.5).slice(0, 12));
+      setItems(shuffle(base).slice(0, 12));
     } else if (workMode === 'book') {
       // أسئلة من الدروس المكتملة فقط (مع احتياطي لو مفيش محتوى مكتمل)
       const scoped = extractBookQuizItems(bookLessons, 'grammar', completedLessonIds);
       const base = scoped.length >= 6 ? scoped : extractBookQuizItems(bookLessons, 'grammar');
       const allBook = base.length >= 6 ? base : extractBookQuizItems(bookLessons, undefined, completedLessonIds);
-      setItems(allBook.sort(() => Math.random() - 0.5).slice(0, 12));
+      setItems(shuffle(allBook).slice(0, 12));
     } else {
       void loadUnitContent().then((uc) => {
         const completed = Object.entries(uc).filter(([id]) => completedUnitIds.has(id));
@@ -1041,7 +1055,7 @@ function GrammarQuizGame({
           const g = u.grammar as { items?: GrammarQuizItem[] } | undefined;
           if (Array.isArray(g?.items)) collected.push(...g.items);
         }
-        setItems(collected.sort(() => Math.random() - 0.5).slice(0, 12));
+        setItems(shuffle(collected).slice(0, 12));
       });
     }
   }, [workMode, bookLessons, busuu, completedLessonIds, completedUnitIds, completedBusuuLessonIds]);
@@ -1092,7 +1106,7 @@ function GrammarQuizGame({
           onReplay={
             items.length
               ? () => {
-                  setItems((prev) => [...prev].sort(() => Math.random() - 0.5));
+                  setItems((prev) => shuffle(prev));
                   setIdx(0);
                   setWhy(null);
                 }
@@ -1199,26 +1213,26 @@ function OrderSentenceGame({
       let scoped = extractBusuuSentenceGroups(busuu, completedBusuuLessonIds);
       if (!scoped.some((g) => g.sentences.some(okLen))) scoped = extractBusuuSentenceGroups(busuu);
       const all = scoped.flatMap((g) => g.sentences).filter(okLen);
-      setSents(all.sort(() => Math.random() - 0.5).slice(0, 10));
+      setSents(shuffle(all).slice(0, 10));
     } else if (workMode === 'book') {
       // جمل من الدروس المكتملة فقط (مع احتياطي لو مفيش محتوى مكتمل)
       let scoped = extractBookSentenceGroups(bookLessons, titles, completedLessonIds);
       if (!scoped.some((g) => g.sentences.some(okLen))) scoped = extractBookSentenceGroups(bookLessons, titles);
       const all = scoped.flatMap((g) => g.sentences).filter(okLen);
-      setSents(all.sort(() => Math.random() - 0.5).slice(0, 10));
+      setSents(shuffle(all).slice(0, 10));
     } else {
       void loadUnitSentences().then((groups) => {
         const scoped = groups.filter((g) => completedUnitNums.has(g.unit));
         const source = scoped.some((g) => g.sentences.some(okLen)) ? scoped : groups;
         const all = formatPlatformSentenceGroups(source, units).flatMap((g) => g.sentences).filter(okLen);
-        setSents(all.sort(() => Math.random() - 0.5).slice(0, 10));
+        setSents(shuffle(all).slice(0, 10));
       });
     }
   }, [workMode, bookLessons, busuu, titles, units, completedLessonIds, completedUnitNums, completedBusuuLessonIds]);
 
   const cur = sents[idx];
   const targetTokens = useMemo(() => (cur ? cur.en.replace(/[.,!?]/g, '').split(/\s+/) : []), [cur]);
-  const shuffledTokens = useMemo(() => [...targetTokens].sort(() => Math.random() - 0.5), [targetTokens]);
+  const shuffledTokens = useMemo(() => shuffle(targetTokens), [targetTokens]);
   const done = sents.length > 0 && idx >= sents.length;
 
   function check() {
@@ -1357,19 +1371,19 @@ function SentenceGapGame({
       let scoped = extractBusuuSentenceGroups(busuu, completedBusuuLessonIds);
       if (!scoped.some((g) => g.sentences.some(okLen))) scoped = extractBusuuSentenceGroups(busuu);
       const all = scoped.flatMap((g) => g.sentences).filter(okLen);
-      setSents(all.sort(() => Math.random() - 0.5).slice(0, 10));
+      setSents(shuffle(all).slice(0, 10));
     } else if (workMode === 'book') {
       // جمل من الدروس المكتملة فقط (مع احتياطي لو مفيش محتوى مكتمل)
       let scoped = extractBookSentenceGroups(bookLessons, titles, completedLessonIds);
       if (!scoped.some((g) => g.sentences.some(okLen))) scoped = extractBookSentenceGroups(bookLessons, titles);
       const all = scoped.flatMap((g) => g.sentences).filter(okLen);
-      setSents(all.sort(() => Math.random() - 0.5).slice(0, 10));
+      setSents(shuffle(all).slice(0, 10));
     } else {
       void loadUnitSentences().then((groups) => {
         const scoped = groups.filter((g) => completedUnitNums.has(g.unit));
         const source = scoped.some((g) => g.sentences.some(okLen)) ? scoped : groups;
         const all = formatPlatformSentenceGroups(source, units).flatMap((g) => g.sentences).filter(okLen);
-        setSents(all.sort(() => Math.random() - 0.5).slice(0, 10));
+        setSents(shuffle(all).slice(0, 10));
       });
     }
   }, [workMode, bookLessons, busuu, titles, units, completedLessonIds, completedUnitNums, completedBusuuLessonIds]);
@@ -1383,7 +1397,7 @@ function SentenceGapGame({
   const options = useMemo(() => {
     if (!answer) return [];
     const distractors = sampleWords(words, 3).map((w) => w.en.split(' ')[0]);
-    return [answer, ...distractors].sort(() => Math.random() - 0.5);
+    return shuffle([answer, ...distractors]);
   }, [answer, words]);
 
   const done = sents.length > 0 && idx >= sents.length;

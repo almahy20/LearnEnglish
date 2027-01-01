@@ -75,7 +75,15 @@ export function CoachScreen() {
   /* صفحة المدرّب فول سكرين: نخفي الهيدر وشريط التنقّل السفلي ونحجز الشاشة كلها للدردشة */
   useEffect(() => {
     setImmersive(true);
-    return () => setImmersive(false);
+    return () => {
+      setImmersive(false);
+      // أوقف المايك عند مغادرة الشاشة عشان مايفضلش بيسجّل في الخلفية
+      try {
+        recogRef.current?.stop();
+      } catch {
+        /* ignore */
+      }
+    };
   }, [setImmersive]);
 
   const hasSpeechRecog =

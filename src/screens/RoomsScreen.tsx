@@ -290,6 +290,7 @@ export function RoomsScreen() {
     channelRef.current = ch;
     return () => {
       mounted = false;
+      if (typingTimerRef.current) window.clearTimeout(typingTimerRef.current);
       void supabase.removeChannel(ch);
       channelRef.current = null;
     };

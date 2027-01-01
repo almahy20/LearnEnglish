@@ -24,7 +24,7 @@ import {
   type ModeSentenceGroup,
   type WordGroup,
 } from '@/lib/contentFilter';
-import { getDueWords, softMatchAnswer, toArabicDigits } from '@/lib/srs';
+import { getDueWords, shuffle, softMatchAnswer, toArabicDigits } from '@/lib/srs';
 import { speakEnglish } from '@/lib/audio';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { MicButton } from '@/components/ui/MicButton';
@@ -123,6 +123,23 @@ export function WordsScreen() {
     );
   }, [units]);
 
+  // لو خلّصت كلمات الدرس بنجاح (≤ ٢٠٪ أخطاء) وفيه جمل محفوظة، انتقل تلقائياً لاختبار الجمل
+  useEffect(() => {
+    if (!sessionDone) return;
+    const scope = wordScope;
+    const total = scope?.words.length ?? 0;
+    if (!scope?.lessonKey || total === 0) return;
+    if (sessionErrors > Math.floor(total * 0.2)) return;
+    const sents = scope.sents?.filter((s) => s.ar && s.en) ?? [];
+    if (sents.length === 0) return;
+    setSentTest({ label: scope.title, items: sents.slice(0, 10) });
+    setSentIdx(0);
+    setSentAnswer('');
+    setSentDone(false);
+    setSessionDone(false);
+    setWordScope((prev) => (prev ? { ...prev, sents: [] } : prev));
+  }, [sessionDone, sessionErrors, wordScope]);
+
   // Strict Book vs Platform word sets (images attached inline, NO separate images tab!)
   const bookData = useMemo(
     () => extractAllBookWords(bookLessons, titles, zeroImg),
@@ -216,7 +233,7 @@ export function WordsScreen() {
     // الاختبار: من المحتوى المُنجَز فقط (كلمات اتعلّمتها فعلاً)
     const learnedPool = scopePool.filter((w) => (state.words[String(w.id)]?.box ?? -1) >= 0);
     const pool = learnedPool.length > 0 ? learnedPool : scopePool;
-    const shuffled = [...pool].sort(() => Math.random() - 0.5);
+    const shuffled = shuffle(pool);
     return wordScope?.words?.length ? shuffled : shuffled.slice(0, 12);
   }, [sessionMode, activeWords, wordScope, state, completedGroupWordIds]);
 
@@ -338,14 +355,8 @@ export function WordsScreen() {
       const passedScoped = scoped && sessionErrors <= Math.floor(scopeTotal * 0.2);
       const pendingSents = wordScope?.sents?.filter((s) => s.ar && s.en) ?? [];
 
-      // لو في جمل في الدرس وخلّص الكلمات، انتقل لاختبار الجمل تلقائياً
+      // لو في جمل في الدرس وخلّص الكلمات، الـeffect فوق بينقل لاختبار الجمل تلقائياً
       if (passedScoped && pendingSents.length > 0) {
-        setSentTest({ label: wordScope!.title, items: pendingSents.slice(0, 10) });
-        setSentIdx(0);
-        setSentAnswer('');
-        setSentDone(false);
-        setSessionDone(false);
-        setWordScope((prev) => prev ? { ...prev, sents: [] } : prev);
         return null;
       }
       return (
