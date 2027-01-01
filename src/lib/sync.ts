@@ -170,7 +170,8 @@ export async function pushProgressToCloud(
         score: l.score != null ? Math.max(0, Math.min(100, l.score)) : null,
         completed_at: new Date(l.at || Date.now()).toISOString(),
       }));
-      await supabase.from('lesson_progress').upsert(payload, { onConflict: 'user_id,lesson_id' });
+      const { error } = await supabase.from('lesson_progress').upsert(payload, { onConflict: 'user_id,lesson_id' });
+      if (error) return { ok: false, pushed: 0, state, error: error.message };
     }
 
     // نرفع بس الأخطاء اللي اتغيّرت محلياً (dirty !== false) بدل ما نرفع الكل كل مرة.
@@ -196,8 +197,10 @@ export async function pushProgressToCloud(
       if (error) return { ok: false, pushed: 0, state, error: error.message };
     }
 
-    // ارفع المحذوفات من دفتر الأخطاء عشان ما ترجعش تاني من السحابة
+    // ارفع المحذوفات من دفتر الأخطاء عشان ما ترجعش تاني من السحابة.
+    // بنمسح العلامة محلياً بس لو الرفع نجح فعلاً، وإلا بنسيبها تتحاول تاني في المزامنة الجاية.
     const deletedIds = Object.keys(state.bookDeleted || {});
+    let deletionsPushed = true;
     if (deletedIds.length > 0) {
       const delRows = deletedIds.map((id) => ({
         user_id: userId,
@@ -207,7 +210,8 @@ export async function pushProgressToCloud(
         rule: '__deleted__',
         last_seen: new Date(state.bookDeleted[id] || Date.now()).toISOString(),
       }));
-      await supabase.from('user_book').upsert(delRows, { onConflict: 'user_id,item_id' });
+      const { error } = await supabase.from('user_book').upsert(delRows, { onConflict: 'user_id,item_id' });
+      if (error) deletionsPushed = false;
     }
 
     await supabase.from('user_stats').upsert(
@@ -233,7 +237,13 @@ export async function pushProgressToCloud(
     return {
       ok: true,
       pushed: dirtyWords.length,
-      state: { ...state, words: cleanedWords, mistakes: cleanedMistakes, bookDeleted: {}, lastSyncAt: Date.now() },
+      state: {
+        ...state,
+        words: cleanedWords,
+        mistakes: cleanedMistakes,
+        bookDeleted: deletionsPushed ? {} : state.bookDeleted,
+        lastSyncAt: Date.now(),
+      },
     };
   } catch (e) {
     return {

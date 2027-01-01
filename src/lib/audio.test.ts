@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { listEnglishVoices, pickEnglishVoice, setPreferredVoice } from './audio';
+import { pickEnglishVoice } from './audio';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -15,12 +15,12 @@ describe('اختيار صوت إنجليزي من أصوات المتصفح', ()
     expect(pickEnglishVoice(voices)?.name).toBe('Microsoft David - English (United States)');
   });
 
-  it('يفضّل en-US عن باقي اللهجات عند التساوي', () => {
+  it('يفضّل صوت الرجل على صوت المرأة حتى لو اختلفت اللهجة', () => {
     const voices = [
       { name: 'Daniel', lang: 'en-GB' },
       { name: 'Alice', lang: 'en-US' },
     ];
-    expect(pickEnglishVoice(voices)?.name).toBe('Alice');
+    expect(pickEnglishVoice(voices)?.name).toBe('Daniel');
   });
 
   it('يرجع أول صوت إنجليزي لو مفيش صوت ذكوري', () => {
@@ -34,15 +34,20 @@ describe('اختيار صوت إنجليزي من أصوات المتصفح', ()
   it('يرجع undefined لو مفيش أصوات إنجليزية', () => {
     expect(pickEnglishVoice([{ name: 'Amelie', lang: 'fr-FR' }])).toBeUndefined();
   });
-});
 
-describe('أصوات المتصفح', () => {
-  it('يرجّع قائمة فاضية لو المتصفح مابيدعمش النطق (بيئة الاختبار)', () => {
-    expect(listEnglishVoices()).toEqual([]);
+  it('يفضّل الأصوات العصبية الواقعية (Natural/Online) على الأصوات القديمة', () => {
+    const voices = [
+      { name: 'Microsoft David - English (United States)', lang: 'en-US' },
+      { name: 'Microsoft Ryan Online (Natural) - English (United Kingdom)', lang: 'en-GB' },
+    ];
+    expect(pickEnglishVoice(voices)?.name).toBe('Microsoft Ryan Online (Natural) - English (United Kingdom)');
   });
 
-  it('setPreferredVoice لا ينهار خارج المتصفح', () => {
-    expect(() => setPreferredVoice('Microsoft David')).not.toThrow();
-    expect(() => setPreferredVoice(null)).not.toThrow();
+  it('يفضّل الصوت العصبي الذكوري الأمريكي لو توفر أكثر من صوت عصبي', () => {
+    const voices = [
+      { name: 'Microsoft Aria Online (Natural) - English (United States)', lang: 'en-US' },
+      { name: 'Microsoft Guy Online (Natural) - English (United States)', lang: 'en-US' },
+    ];
+    expect(pickEnglishVoice(voices)?.name).toBe('Microsoft Guy Online (Natural) - English (United States)');
   });
 });

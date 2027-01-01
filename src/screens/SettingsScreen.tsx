@@ -11,7 +11,6 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
-import { listEnglishVoices, speakEnglish } from '@/lib/audio';
 import { getPushPermission, subscribeToPush, unsubscribeFromPush } from '@/lib/push';
 import { PageHeader, SectionTitle } from '@/components/ui/PageHeader';
 import { WorkModeSwitch } from '@/components/ui/WorkModeSwitch';
@@ -20,17 +19,6 @@ export function SettingsScreen() {
   const { state, user, updateState, toggleTheme, signOut, showFeedback, syncing } = useApp();
   const [pushPerm, setPushPerm] = useState(() => getPushPermission());
   const [pushBusy, setPushBusy] = useState(false);
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(() => listEnglishVoices());
-
-  // أصوات المتصفح تُحمّل تلقائياً — نراقب حدث voiceschanged لالتقاطها وقت الجاهزية
-  useEffect(() => {
-    const load = () => setVoices(listEnglishVoices());
-    load();
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.addEventListener('voiceschanged', load);
-      return () => window.speechSynthesis.removeEventListener('voiceschanged', load);
-    }
-  }, []);
 
   // تحقق من الحالة الفعلية عند فتح الشاشة — الـstate الأولي ممكن يكون قديم
   useEffect(() => {
@@ -162,42 +150,6 @@ export function SettingsScreen() {
               {state.soundEnabled ? <Volume2 className="h-4 w-4 text-[var(--mint)]" /> : <VolumeX className="h-4 w-4 text-[var(--text-subtle)]" />}
               <span>{state.soundEnabled ? 'شغّال' : 'مقفول'}</span>
             </button>
-          </div>
-
-          {/* Speech Voice (Browser) */}
-          <div className="p-4">
-            <div className="text-sm font-extrabold text-[var(--text)]">صوت النطق</div>
-            <div className="text-xs font-semibold text-[var(--text-muted)]">
-              صوت المتصفح لنطق الكلمات والجمل — سريع وبلا أي تحميل. اختر الصوت المفضّل لو متاح أكثر من صوت.
-            </div>
-            <div className="mt-3 flex items-center gap-2">
-              <select
-                value={state.speechVoice}
-                disabled={voices.length === 0}
-                onChange={(e) => updateState((prev) => ({ ...prev, speechVoice: e.target.value }))}
-                className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-4 py-2.5 text-sm font-bold text-[var(--text)] outline-none focus:border-[var(--brand)] disabled:opacity-60"
-              >
-                <option value="">تلقائي (الأفضل المتاح)</option>
-                {voices.map((v) => (
-                  <option key={v.voiceURI} value={v.name}>
-                    {v.name} ({v.lang})
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() => speakEnglish('Hello, this is how the voice sounds.')}
-                className="flex shrink-0 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-4 py-2.5 text-xs font-extrabold"
-              >
-                <Volume2 className="h-4 w-4 text-[var(--brand)]" />
-                <span>تجربة</span>
-              </button>
-            </div>
-            {voices.length === 0 && (
-              <div className="mt-2 text-[11px] font-semibold text-[var(--text-subtle)]">
-                لم يتم العثور على أصوات في المتصفح — سيتم استخدام الصوت الافتراضي.
-              </div>
-            )}
           </div>
         </div>
       </section>

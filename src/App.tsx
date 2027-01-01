@@ -1,4 +1,4 @@
-import { Component, useEffect, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useState } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { AppProvider, useApp } from '@/context/AppContext';
@@ -10,17 +10,19 @@ import { InstallPrompt } from '@/components/ui/InstallPrompt';
 import { PushNudge } from '@/components/ui/PushNudge';
 import { LogoMark } from '@/components/ui/Logo';
 import { AuthScreen } from '@/screens/AuthScreen';
-import { HomeScreen } from '@/screens/HomeScreen';
-import { SkillsScreen } from '@/screens/SkillsScreen';
-import { LessonScreen } from '@/screens/LessonScreen';
-import { WordsScreen } from '@/screens/WordsScreen';
-import { CoachScreen } from '@/screens/CoachScreen';
-import { GamesScreen } from '@/screens/GamesScreen';
-import { ShadowingScreen } from '@/screens/ShadowingScreen';
-import { RoomsScreen } from '@/screens/RoomsScreen';
-import { ProgressScreen } from '@/screens/ProgressScreen';
-import { MistakesScreen } from '@/screens/MistakesScreen';
-import { SettingsScreen } from '@/screens/SettingsScreen';
+
+// الشاشات بتتحمّل عند الطلب (code-splitting) عشان ننزّل بس الشاشة المفتوحة، مش المنصة كلها مرة واحدة.
+const HomeScreen = lazy(() => import('@/screens/HomeScreen').then((m) => ({ default: m.HomeScreen })));
+const SkillsScreen = lazy(() => import('@/screens/SkillsScreen').then((m) => ({ default: m.SkillsScreen })));
+const LessonScreen = lazy(() => import('@/screens/LessonScreen').then((m) => ({ default: m.LessonScreen })));
+const WordsScreen = lazy(() => import('@/screens/WordsScreen').then((m) => ({ default: m.WordsScreen })));
+const CoachScreen = lazy(() => import('@/screens/CoachScreen').then((m) => ({ default: m.CoachScreen })));
+const GamesScreen = lazy(() => import('@/screens/GamesScreen').then((m) => ({ default: m.GamesScreen })));
+const ShadowingScreen = lazy(() => import('@/screens/ShadowingScreen').then((m) => ({ default: m.ShadowingScreen })));
+const RoomsScreen = lazy(() => import('@/screens/RoomsScreen').then((m) => ({ default: m.RoomsScreen })));
+const ProgressScreen = lazy(() => import('@/screens/ProgressScreen').then((m) => ({ default: m.ProgressScreen })));
+const MistakesScreen = lazy(() => import('@/screens/MistakesScreen').then((m) => ({ default: m.MistakesScreen })));
+const SettingsScreen = lazy(() => import('@/screens/SettingsScreen').then((m) => ({ default: m.SettingsScreen })));
 
 interface ErrorBoundaryState {
   error: Error | null;
@@ -88,6 +90,16 @@ function AuthLoadingSkeleton() {
   );
 }
 
+/** بديل بسيط يبان لحظة تحميل الشاشات المؤجّلة (code-splitting). */
+function RouteFallback() {
+  return (
+    <div className="flex min-h-[40vh] items-center justify-center" role="status" aria-live="polite">
+      <span className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--border)] border-t-[var(--brand)]" />
+      <span className="sr-only">جارٍ التحميل…</span>
+    </div>
+  );
+}
+
 function AppRouter() {
   const { session, authLoading, route, feedback, dismissFeedback } = useApp();
   const {
@@ -121,17 +133,19 @@ function AppRouter() {
 
       <PushNudge />
 
-      {route === 'home' && <HomeScreen />}
-      {route === 'skills' && <SkillsScreen />}
-      {route === 'lesson' && <LessonScreen />}
-      {route === 'words' && <WordsScreen />}
-      {route === 'coach' && <CoachScreen />}
-      {(route === 'play' || route === 'game') && <GamesScreen />}
-      {route === 'shadow' && <ShadowingScreen />}
-      {route === 'rooms' && <RoomsScreen />}
-      {route === 'progress' && <ProgressScreen />}
-      {route === 'mistakes' && <MistakesScreen />}
-      {route === 'settings' && <SettingsScreen />}
+      <Suspense fallback={<RouteFallback />}>
+        {route === 'home' && <HomeScreen />}
+        {route === 'skills' && <SkillsScreen />}
+        {route === 'lesson' && <LessonScreen />}
+        {route === 'words' && <WordsScreen />}
+        {route === 'coach' && <CoachScreen />}
+        {(route === 'play' || route === 'game') && <GamesScreen />}
+        {route === 'shadow' && <ShadowingScreen />}
+        {route === 'rooms' && <RoomsScreen />}
+        {route === 'progress' && <ProgressScreen />}
+        {route === 'mistakes' && <MistakesScreen />}
+        {route === 'settings' && <SettingsScreen />}
+      </Suspense>
 
       <FeedbackModal modal={feedback} onDismiss={dismissFeedback} />
       <InstallPrompt />

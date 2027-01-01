@@ -21,7 +21,7 @@ import { createInitialState, gradeWord } from '@/lib/srs';
 import { loadLocalState, readStoredTheme, saveLocalState } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
 import { pullProgressFromCloud, pushProgressToCloud } from '@/lib/sync';
-import { playTone, setAudioEnabled, setPreferredVoice } from '@/lib/audio';
+import { playTone, setAudioEnabled } from '@/lib/audio';
 import { emitCelebration } from '@/lib/celebrate';
 
 /* مفتاح تخزين جلسة Supabase (لازم يطابق storageKey في src/lib/supabase.ts) */
@@ -160,11 +160,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setAudioEnabled(state.soundEnabled);
   }, [state.soundEnabled]);
-
-  // زامن صوت المتصفح المختار مع محرّك النطق
-  useEffect(() => {
-    setPreferredVoice(state.speechVoice);
-  }, [state.speechVoice]);
 
   // احفظ اسم العرض على حسابك (metadata) ليبقى ثابتاً على كل أجهزتك
   useEffect(() => {

@@ -2,9 +2,6 @@ let audioCtx: AudioContext | null = null;
 let masterGain: GainNode | null = null;
 let audioEnabled = true;
 
-/** صوت المتصفح المختار من الإعدادات (الاسم/الـURI)، أو null للاختيار التلقائي. */
-let preferredVoice: string | null = null;
-
 function getCtx(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -79,7 +76,7 @@ function startDuck(maxMs: number): () => void {
   return unduck;
 }
 
-/* ── اختيار صوت إنجليزي (يُفضّل صوت رجل) ─────────────────────────────────── */
+/* ── اختيار صوت إنجليزي (يُفضّل الصوت العصبي الواقعي ثم صوت رجل) ─────────── */
 const MALE_VOICE_HINTS = [
   'david',
   'mark',
@@ -93,37 +90,36 @@ const MALE_VOICE_HINTS = [
   'thomas',
   'aaron',
   'fred',
+  'brian',
+  'andrew',
+  'christopher',
+  'eric',
+  'roger',
+  'steffan',
   'male',
 ];
 
-/** يختار أفضل صوت إنجليزي متاح، مع تفضيل الأصوات الذكورية ثم en-US. */
+/** أصوات Microsoft العصبية (متاحة عبر Edge) — الأكثر واقعية ومجانية. */
+const NEURAL_VOICE_HINTS = ['natural', 'online', 'neural'];
+
+/** يختار الأفضل داخل مجموعة: يفضّل صوت الرجل ثم اللهجة الأمريكية ثم الأول. */
+function pickFromPool<T extends { name: string; lang: string }>(pool: readonly T[]): T | undefined {
+  if (pool.length === 0) return undefined;
+  const males = pool.filter((v) => MALE_VOICE_HINTS.some((hint) => v.name.toLowerCase().includes(hint)));
+  const target = males.length ? males : pool;
+  const us = target.filter((v) => v.lang.toLowerCase().startsWith('en-us'));
+  return (us.length ? us : target)[0];
+}
+
+/**
+ * يختار أفضل صوت إنجليزي متاح.
+ * الأولوية: الأصوات العصبية الواقعية (Natural/Online) إن وُجدت، ثم صوت الرجل، ثم en-US.
+ */
 export function pickEnglishVoice<T extends { name: string; lang: string }>(voices: readonly T[]): T | undefined {
   const english = voices.filter((v) => v.lang.toLowerCase().startsWith('en'));
   if (english.length === 0) return undefined;
-  const us = english.filter((v) => v.lang.toLowerCase().startsWith('en-us'));
-  const pool = us.length ? us : english;
-  const male = pool.find((v) => MALE_VOICE_HINTS.some((hint) => v.name.toLowerCase().includes(hint)));
-  return male ?? pool[0];
-}
-
-/** يحدّد صوت المتصفح المفضّل (اسم/URI)، أو null للاختيار التلقائي. */
-export function setPreferredVoice(nameOrUri: string | null): void {
-  preferredVoice = nameOrUri ? nameOrUri : null;
-}
-
-/** أصوات المتصفح الإنجليزية المتاحة للمستخدم. */
-export function listEnglishVoices(): SpeechSynthesisVoice[] {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
-  return window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('en'));
-}
-
-/** يحلّ الصوت المستخدم: المفضّل إن وُجد، وإلا أفضل صوت إنجليزي تلقائي. */
-function resolveVoice(voices: readonly SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
-  if (preferredVoice) {
-    const chosen = voices.find((v) => v.name === preferredVoice || v.voiceURI === preferredVoice);
-    if (chosen) return chosen;
-  }
-  return pickEnglishVoice(voices);
+  const neural = english.filter((v) => NEURAL_VOICE_HINTS.some((hint) => v.name.toLowerCase().includes(hint)));
+  return pickFromPool(neural.length ? neural : english);
 }
 
 /** النطق بمحرّك المتصفح (speechSynthesis) — سريع وبلا أي حمل. */
@@ -142,7 +138,7 @@ export function speakEnglish(text: string, rate = 0.92, onEnd?: () => void): voi
     const utter = new SpeechSynthesisUtterance(v);
     utter.lang = 'en-US';
     utter.rate = rate;
-    const voice = resolveVoice(window.speechSynthesis.getVoices());
+    const voice = pickEnglishVoice(window.speechSynthesis.getVoices());
     if (voice) utter.voice = voice;
 
     // اخفض موسيقى الخلفية بالكامل أثناء النطق، وارجعها بعد انتهاء الصوت

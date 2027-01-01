@@ -48,7 +48,6 @@ export function createInitialState(): AppProgressState {
     theme: 'light',
     workMode: 'book',
     displayName: 'متعلّم',
-    speechVoice: '',
     lastSyncAt: 0,
   };
 }

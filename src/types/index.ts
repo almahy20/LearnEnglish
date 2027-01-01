@@ -251,7 +251,6 @@ export interface AppProgressState {
   theme: ThemeMode;
   workMode: WorkMode;
   displayName: string;
-  speechVoice: string; // اسم صوت المتصفح المختار (فاضي = اختيار تلقائي)
   lastRoute?: { course?: string; lessonId?: string; unit?: number };
   lastSyncAt: number;
 }
