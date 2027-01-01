@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import {
   BarChart3,
   BookOpen,
@@ -7,6 +7,7 @@ import {
   Gamepad2,
   Home,
   MessageCircle,
+  Mic,
   Settings,
   Users,
 } from 'lucide-react';
@@ -38,6 +39,7 @@ const DESKTOP_NAV: NavItem[] = [
   { key: 'coach', label: 'المدرّب الذكي', icon: MessageCircle },
   { key: 'rooms', label: 'الغرف والمنافسة', icon: Users },
   { key: 'play', label: 'العب وتدرّب', icon: Gamepad2 },
+  { key: 'shadow', label: 'النطق والتظليل', icon: Mic },
   { key: 'progress', label: 'تقدّمي', icon: BarChart3 },
   { key: 'settings', label: 'الإعدادات', icon: Settings },
 ];
@@ -140,7 +142,17 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 {initial}
               </button>
-              <Logo size="sm" />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => navigate('progress')}
+                  aria-label="تقدّمي"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-soft)] text-[var(--text-muted)] transition-transform hover:text-[var(--brand)] active:scale-95"
+                >
+                  <BarChart3 className="h-5 w-5" />
+                </button>
+                <Logo size="sm" />
+              </div>
             </div>
           </header>
         )}

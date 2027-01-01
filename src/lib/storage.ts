@@ -21,6 +21,22 @@ export function storageKeyForUser(userId?: string | null): string {
   return userId ? `${STATE_KEY}:${userId}` : STATE_KEY;
 }
 
+/* قراءة المظهر المخزّن بشكل متزامن — تُستخدم لتطبيق الثيم قبل الرسم ومنع وميض الوضع الفاتح */
+export function readStoredTheme(): 'light' | 'dark' | null {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith(LS_FALLBACK_KEY)) continue;
+      const parsed = JSON.parse(localStorage.getItem(key) || 'null') as { theme?: string } | null;
+      if (parsed?.theme === 'dark') return 'dark';
+      if (parsed?.theme === 'light') return 'light';
+    }
+  } catch {
+    // تجاهل أخطاء القراءة
+  }
+  return null;
+}
+
 /* ── كاش محلي عام (Stale-While-Revalidate) ──
    يخزّن أي نسخة JSON فوراً في IndexedDB مع localStorage كاحتياطي،
    عشان الشاشات تفتح فوراً من النسخة القديمة وتتحدّث في الخلفية. */

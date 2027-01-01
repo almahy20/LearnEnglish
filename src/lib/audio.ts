@@ -2,6 +2,9 @@ let audioCtx: AudioContext | null = null;
 let masterGain: GainNode | null = null;
 let audioEnabled = true;
 
+/** صوت المتصفح المختار من الإعدادات (الاسم/الـURI)، أو null للاختيار التلقائي. */
+let preferredVoice: string | null = null;
+
 function getCtx(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -63,37 +66,154 @@ function emitSpeechDuck(active: boolean): void {
   }
 }
 
+/** يبدأ خفض موسيقى الخلفية ويرجّع دالة تُعيدها بعد انتهاء الصوت. */
+function startDuck(maxMs: number): () => void {
+  if (duckTimer != null) window.clearTimeout(duckTimer);
+  emitSpeechDuck(true);
+  const unduck = () => {
+    if (duckTimer != null) window.clearTimeout(duckTimer);
+    duckTimer = null;
+    emitSpeechDuck(false);
+  };
+  duckTimer = window.setTimeout(unduck, maxMs);
+  return unduck;
+}
 
-export function speakEnglish(text: string, rate = 0.92): void {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+/* ── اختيار صوت إنجليزي (يُفضّل صوت رجل) ─────────────────────────────────── */
+const MALE_VOICE_HINTS = [
+  'david',
+  'mark',
+  'guy',
+  'george',
+  'daniel',
+  'james',
+  'ryan',
+  'arthur',
+  'oliver',
+  'thomas',
+  'aaron',
+  'fred',
+  'male',
+];
+
+/** يختار أفضل صوت إنجليزي متاح، مع تفضيل الأصوات الذكورية ثم en-US. */
+export function pickEnglishVoice<T extends { name: string; lang: string }>(voices: readonly T[]): T | undefined {
+  const english = voices.filter((v) => v.lang.toLowerCase().startsWith('en'));
+  if (english.length === 0) return undefined;
+  const us = english.filter((v) => v.lang.toLowerCase().startsWith('en-us'));
+  const pool = us.length ? us : english;
+  const male = pool.find((v) => MALE_VOICE_HINTS.some((hint) => v.name.toLowerCase().includes(hint)));
+  return male ?? pool[0];
+}
+
+/** يحدّد صوت المتصفح المفضّل (اسم/URI)، أو null للاختيار التلقائي. */
+export function setPreferredVoice(nameOrUri: string | null): void {
+  preferredVoice = nameOrUri ? nameOrUri : null;
+}
+
+/** أصوات المتصفح الإنجليزية المتاحة للمستخدم. */
+export function listEnglishVoices(): SpeechSynthesisVoice[] {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
+  return window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('en'));
+}
+
+/** يحلّ الصوت المستخدم: المفضّل إن وُجد، وإلا أفضل صوت إنجليزي تلقائي. */
+function resolveVoice(voices: readonly SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
+  if (preferredVoice) {
+    const chosen = voices.find((v) => v.name === preferredVoice || v.voiceURI === preferredVoice);
+    if (chosen) return chosen;
+  }
+  return pickEnglishVoice(voices);
+}
+
+/** النطق بمحرّك المتصفح (speechSynthesis) — سريع وبلا أي حمل. */
+export function speakEnglish(text: string, rate = 0.92, onEnd?: () => void): void {
+  const v = (text || '').trim();
+  if (!v) {
+    onEnd?.();
+    return;
+  }
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    onEnd?.();
+    return;
+  }
   try {
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
+    const utter = new SpeechSynthesisUtterance(v);
     utter.lang = 'en-US';
     utter.rate = rate;
-    const voices = window.speechSynthesis.getVoices();
-    const enVoice =
-      voices.find((v) => v.lang.startsWith('en-US')) ||
-      voices.find((v) => v.lang.startsWith('en'));
-    if (enVoice) utter.voice = enVoice;
+    const voice = resolveVoice(window.speechSynthesis.getVoices());
+    if (voice) utter.voice = voice;
 
     // اخفض موسيقى الخلفية بالكامل أثناء النطق، وارجعها بعد انتهاء الصوت
-    if (duckTimer != null) window.clearTimeout(duckTimer);
-    emitSpeechDuck(true);
-    const unduck = () => {
-      if (duckTimer != null) window.clearTimeout(duckTimer);
-      duckTimer = null;
-      emitSpeechDuck(false);
+    const unduck = startDuck(Math.min(8000, Math.max(700, v.length * 78 + 350)));
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      unduck();
+      onEnd?.();
     };
-    utter.onend = unduck;
-    utter.onerror = unduck;
-    // احتياط: لو المتصفح ما رجّعش حدث الانتهاء
-    duckTimer = window.setTimeout(unduck, Math.min(8000, Math.max(700, text.length * 78 + 350)));
+    utter.onend = finish;
+    utter.onerror = finish;
 
     window.speechSynthesis.speak(utter);
   } catch {
     // Ignore speech errors on unsupported browsers
+    onEnd?.();
   }
+}
+
+/** يوقف أي نطق أو صوت جاهز شغّال حالياً (يُستخدم في أزرار التشغيل/الإيقاف). */
+export function stopSpeech(): void {
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // تجاهل
+    }
+  }
+  stopAudioPlayback();
+}
+
+let activeAudio: HTMLAudioElement | null = null;
+
+/** يوقف أي مقطع صوتي جاهز شغّال حالياً (مثل أصوات busuu). */
+function stopAudioPlayback(): void {
+  if (!activeAudio) return;
+  try {
+    activeAudio.pause();
+    activeAudio.currentTime = 0;
+  } catch {
+    // تجاهل
+  }
+  activeAudio = null;
+}
+
+function playAudioUrl(url: string): void {
+  try {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    stopAudioPlayback();
+    const unduck = startDuck(15000);
+    const audio = new Audio(url);
+    activeAudio = audio;
+    audio.onended = unduck;
+    audio.onerror = unduck;
+    void audio.play().catch(unduck);
+  } catch {
+    // تجاهل أخطاء تشغيل الصوت
+  }
+}
+
+/**
+ * ينطق القيمة بالـTTS، أو يشغّل مقطعاً صوتياً جاهزاً لو كانت رابطاً (مثل أصول busuu).
+ * يمنع تمرير الروابط إلى TTS الذي كان يقرأ الرابط حرفياً بأصوات وأرقام غريبة.
+ */
+export function speakOrPlay(value: string, rate = 0.92): void {
+  const v = (value || '').trim();
+  if (!v) return;
+  if (/^https?:\/\//i.test(v)) playAudioUrl(v);
+  else speakEnglish(v, rate);
 }
 
 function beep(freq: number, duration: number, type: OscillatorType = 'sine', gainVal = 0.08, delay = 0): void {

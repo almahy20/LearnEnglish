@@ -336,7 +336,8 @@ export function HomeScreen() {
                   <Icon className="h-5 w-5" />
                 </div>
                 <span className="mt-2.5 text-sm font-extrabold text-[var(--text)]">{sk.title}</span>
-                <span className={`mt-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${sk.tone}`}>
+                {/* نص الشارة غامق مقصود لضمان تباين AA على خلفيات الألوان الفاتحة */}
+                <span className={`mt-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold text-[var(--text)]! ${sk.tone}`}>
                   {sk.stat}
                 </span>
               </button>
@@ -364,6 +365,28 @@ export function HomeScreen() {
           className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-4 py-2 text-xs font-extrabold text-[var(--brand)] hover:border-[var(--brand)]"
         >
           تحدث
+        </button>
+      </section>
+
+      {/* Shadowing & Pronunciation Shortcut */}
+      <section className="card-le card-hover group flex items-center justify-between gap-3 p-4">
+        <div className="flex items-center gap-3">
+          <div className="icon-nudge flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--rose-soft)] text-[var(--rose)]">
+            <Mic className="h-6 w-6" />
+          </div>
+          <div>
+            <h3 className="text-sm font-extrabold text-[var(--text)]">النطق والتظليل</h3>
+            <p className="mt-0.5 text-xs font-semibold text-[var(--text-muted)]">
+              اسمع الجملة وكرّرها بالمايك مع تقييم نطقك كلمة بكلمة
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => navigate('shadow')}
+          className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-4 py-2 text-xs font-extrabold text-[var(--rose)] hover:border-[var(--rose)]"
+        >
+          ابدأ
         </button>
       </section>
 

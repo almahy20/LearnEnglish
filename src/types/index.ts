@@ -79,6 +79,7 @@ export type RouteKey =
   | 'settings'
   | 'lesson'
   | 'game'
+  | 'shadow'
   | 'mistakes';
 
 export type SkillKey =
@@ -146,6 +147,31 @@ export interface UnitSentenceGroup {
   sentences: UnitSentence[];
 }
 
+/* ── Shadowing Stories (نظام التظليل بالقصص) ───────────────────────────────── */
+export interface StorySentence {
+  en: string;
+  ar: string;
+}
+
+export interface StoryWord {
+  en: string;
+  ar: string;
+}
+
+export interface Story {
+  id: string;
+  title: string;
+  titleAr: string;
+  /** المستوى: A1 | A2 | B1 */
+  level: string;
+  topic: string;
+  sentences: StorySentence[];
+  /** مسرد مبسّط للمفردات الصعبة — يُستخدم في ترجمة الكلمات عند النقر */
+  words: StoryWord[];
+  source: 'builtin' | 'ai';
+  createdAt: number;
+}
+
 export interface TalkLine {
   who: string;
   en: string;
@@ -202,6 +228,7 @@ export interface MistakeEntry {
   kind?: string;
   count: number;
   t: number;
+  dirty?: boolean;
 }
 
 export interface LessonProgress {
@@ -224,6 +251,7 @@ export interface AppProgressState {
   theme: ThemeMode;
   workMode: WorkMode;
   displayName: string;
+  speechVoice: string; // اسم صوت المتصفح المختار (فاضي = اختيار تلقائي)
   lastRoute?: { course?: string; lessonId?: string; unit?: number };
   lastSyncAt: number;
 }

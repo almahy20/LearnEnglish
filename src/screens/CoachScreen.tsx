@@ -29,6 +29,9 @@ const QUICK_REPLIES = [
   'Let’s talk about something else',
 ];
 
+/* بنكشف الحروف العربية في إدخال المستخدم عشان ننبّهه بلطف إنه يجرّب بالإنجليزي */
+const ARABIC_RE = /[\u0600-\u06FF]/;
+
 type SpeechRecogCtor = new () => {
   lang: string;
   interimResults: boolean;
@@ -146,6 +149,7 @@ export function CoachScreen() {
   }
 
   const exchangeCount = messages.filter((m) => m.role === 'user').length;
+  const hasArabicInput = ARABIC_RE.test(input);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -254,6 +258,13 @@ export function CoachScreen() {
           {error && (
             <div className="mb-2.5 rounded-xl bg-[var(--rose-soft)] px-4 py-2.5 text-xs font-bold text-[var(--rose)]">
               {error}
+            </div>
+          )}
+
+          {hasArabicInput && (
+            <div className="mb-2.5 flex items-center gap-1.5 rounded-xl bg-[var(--amber-soft)] px-3 py-2 text-[11px] font-bold text-[var(--amber)]">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              <span>كتبت بالعربي — جرّب تكتبها بالإنجليزي، والمدرّب هيساعدك.</span>
             </div>
           )}
 

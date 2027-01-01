@@ -21,7 +21,8 @@ export type SfxKind =
   | 'breathe'
   | 'whoosh'
   | 'click'
-  | 'magic';
+  | 'magic'
+  | 'levelUp';
 
 export type TrackKey =
   | 'pairs'
@@ -115,7 +116,7 @@ function noiseHit(
   src.stop(o.t + o.dur + 0.02);
 }
 
-function drumKick(ctx: AudioContext, dest: AudioNode, t: number, gain = 0.5): void {
+function drumKick(ctx: AudioContext, dest: AudioNode, t: number, gain = 0.32): void {
   const osc = ctx.createOscillator();
   osc.type = 'sine';
   osc.frequency.setValueAtTime(150, t);
@@ -130,12 +131,12 @@ function drumKick(ctx: AudioContext, dest: AudioNode, t: number, gain = 0.5): vo
 }
 
 function drumSnare(ctx: AudioContext, dest: AudioNode, t: number): void {
-  noiseHit(ctx, dest, { t, dur: 0.14, gain: 0.22, filter: 'highpass', freq: 1400 });
-  playNote(ctx, { freq: 190, t, dur: 0.09, type: 'triangle', gain: 0.14, dest });
+  noiseHit(ctx, dest, { t, dur: 0.12, gain: 0.13, filter: 'highpass', freq: 1600 });
+  playNote(ctx, { freq: 190, t, dur: 0.08, type: 'triangle', gain: 0.09, dest });
 }
 
 function drumHat(ctx: AudioContext, dest: AudioNode, t: number): void {
-  noiseHit(ctx, dest, { t, dur: 0.045, gain: 0.09, filter: 'highpass', freq: 7000 });
+  noiseHit(ctx, dest, { t, dur: 0.04, gain: 0.05, filter: 'highpass', freq: 7600 });
 }
 
 /* ── طبقة الوسادة (Pad) الدرونية لنَفَس الزعيم ─────────────────────────────── */
@@ -169,76 +170,84 @@ export function sfx(kind: SfxKind): void {
 
   switch (kind) {
     case 'correct':
-      playNote(ctx, { freq: midi(76), t, dur: 0.1, type: 'triangle', gain: 0.18, release: 0.1, dest });
-      playNote(ctx, { freq: midi(81), t: t + 0.06, dur: 0.16, type: 'triangle', gain: 0.18, release: 0.14, dest });
-      playNote(ctx, { freq: midi(88), t: t + 0.12, dur: 0.16, type: 'sine', gain: 0.1, release: 0.18, dest });
+      playNote(ctx, { freq: midi(76), t, dur: 0.09, type: 'triangle', gain: 0.13, release: 0.1, dest });
+      playNote(ctx, { freq: midi(81), t: t + 0.06, dur: 0.14, type: 'triangle', gain: 0.13, release: 0.13, dest });
+      playNote(ctx, { freq: midi(88), t: t + 0.12, dur: 0.16, type: 'sine', gain: 0.07, release: 0.18, dest });
       break;
     case 'wrong':
-      playNote(ctx, { freq: midi(55), t, dur: 0.13, type: 'sawtooth', gain: 0.14, cutoff: 900, release: 0.08, dest });
-      playNote(ctx, { freq: midi(51), t: t + 0.11, dur: 0.2, type: 'sawtooth', gain: 0.14, cutoff: 700, release: 0.12, dest });
+      // نغمة هابطة ناعمة بدل النشاز الحاد — تنبيه واضح بدون إزعاج
+      playNote(ctx, { freq: midi(57), t, dur: 0.12, type: 'triangle', gain: 0.1, cutoff: 1200, release: 0.09, dest });
+      playNote(ctx, { freq: midi(53), t: t + 0.1, dur: 0.18, type: 'triangle', gain: 0.1, cutoff: 950, release: 0.13, dest });
       break;
     case 'combo': {
       const base = 76;
       [0, 4, 7, 12].forEach((s, i) =>
-        playNote(ctx, { freq: midi(base + s), t: t + i * 0.05, dur: 0.09, type: 'square', gain: 0.11, cutoff: 3200, dest })
+        playNote(ctx, { freq: midi(base + s), t: t + i * 0.05, dur: 0.09, type: 'triangle', gain: 0.08, cutoff: 3400, dest })
       );
       break;
     }
     case 'hit':
-      noiseHit(ctx, dest, { t, dur: 0.16, gain: 0.4, filter: 'lowpass', freq: 1200, q: 0.7 });
-      playNote(ctx, { freq: 120, t, dur: 0.12, type: 'sine', gain: 0.4, release: 0.1, dest });
-      playNote(ctx, { freq: 60, t, dur: 0.18, type: 'sine', gain: 0.35, release: 0.14, dest });
+      noiseHit(ctx, dest, { t, dur: 0.14, gain: 0.26, filter: 'lowpass', freq: 1000, q: 0.7 });
+      playNote(ctx, { freq: 120, t, dur: 0.12, type: 'sine', gain: 0.28, release: 0.1, dest });
+      playNote(ctx, { freq: 62, t, dur: 0.18, type: 'sine', gain: 0.24, release: 0.14, dest });
       break;
     case 'heavyHit':
-      noiseHit(ctx, dest, { t, dur: 0.3, gain: 0.5, filter: 'lowpass', freq: 800, q: 0.5 });
-      playNote(ctx, { freq: 110, t, dur: 0.2, type: 'square', gain: 0.3, cutoff: 600, release: 0.2, dest });
-      playNote(ctx, { freq: 48, t, dur: 0.5, type: 'sine', gain: 0.45, release: 0.4, dest });
+      noiseHit(ctx, dest, { t, dur: 0.28, gain: 0.34, filter: 'lowpass', freq: 700, q: 0.5 });
+      playNote(ctx, { freq: 110, t, dur: 0.2, type: 'triangle', gain: 0.2, cutoff: 650, release: 0.2, dest });
+      playNote(ctx, { freq: 50, t, dur: 0.5, type: 'sine', gain: 0.32, release: 0.4, dest });
       break;
     case 'heartLost':
-      playNote(ctx, { freq: 200, t, dur: 0.2, type: 'sine', gain: 0.28, release: 0.16, dest });
-      playNote(ctx, { freq: 130, t: t + 0.12, dur: 0.4, type: 'sine', gain: 0.3, release: 0.3, dest });
+      playNote(ctx, { freq: 200, t, dur: 0.18, type: 'sine', gain: 0.2, release: 0.16, dest });
+      playNote(ctx, { freq: 132, t: t + 0.11, dur: 0.34, type: 'sine', gain: 0.22, release: 0.28, dest });
       break;
     case 'win': {
       const notes = [72, 76, 79, 84];
       notes.forEach((n, i) =>
-        playNote(ctx, { freq: midi(n), t: t + i * 0.11, dur: i === notes.length - 1 ? 0.5 : 0.14, type: 'triangle', gain: 0.2, release: 0.3, dest })
+        playNote(ctx, { freq: midi(n), t: t + i * 0.11, dur: i === notes.length - 1 ? 0.5 : 0.14, type: 'triangle', gain: 0.15, release: 0.3, dest })
       );
       [84, 88, 91].forEach((n, i) =>
-        playNote(ctx, { freq: midi(n), t: t + 0.5 + i * 0.06, dur: 0.14, type: 'sine', gain: 0.12, release: 0.2, dest })
+        playNote(ctx, { freq: midi(n), t: t + 0.5 + i * 0.06, dur: 0.14, type: 'sine', gain: 0.09, release: 0.2, dest })
       );
       break;
     }
     case 'lose':
       [67, 63, 58].forEach((n, i) =>
-        playNote(ctx, { freq: midi(n), t: t + i * 0.16, dur: 0.3, type: 'triangle', gain: 0.2, release: 0.3, dest })
+        playNote(ctx, { freq: midi(n), t: t + i * 0.16, dur: 0.3, type: 'triangle', gain: 0.15, release: 0.3, dest })
       );
-      playNote(ctx, { freq: midi(46), t: t + 0.5, dur: 0.7, type: 'sine', gain: 0.24, release: 0.5, dest });
+      playNote(ctx, { freq: midi(46), t: t + 0.5, dur: 0.7, type: 'sine', gain: 0.18, release: 0.5, dest });
       break;
     case 'laugh': {
-      // ضحكة ساخرة: سلسلة «ها» هابطة بنبرة مشوّهة + خاتمة منخفضة
-      const base = [66, 62, 59, 55, 52];
+      // ضحكة ساخرة أخفّ: سلسلة «ها» هابطة بنبرة أنعم وخاتمة قصيرة
+      const base = [66, 62, 59, 55];
       base.forEach((n, i) => {
-        const tt = t + i * 0.17;
-        playNote(ctx, { freq: midi(n), t: tt, dur: 0.1, type: 'square', gain: 0.22, cutoff: 1300, release: 0.08, dest });
-        playNote(ctx, { freq: midi(n - 12), t: tt, dur: 0.11, type: 'sawtooth', gain: 0.12, cutoff: 600, release: 0.08, dest });
-        noiseHit(ctx, dest, { t: tt, dur: 0.09, gain: 0.06, filter: 'bandpass', freq: 850, q: 2.2 });
+        const tt = t + i * 0.16;
+        playNote(ctx, { freq: midi(n), t: tt, dur: 0.09, type: 'triangle', gain: 0.14, cutoff: 1500, release: 0.08, dest });
+        playNote(ctx, { freq: midi(n - 12), t: tt, dur: 0.1, type: 'sine', gain: 0.08, cutoff: 700, release: 0.08, dest });
+        noiseHit(ctx, dest, { t: tt, dur: 0.07, gain: 0.035, filter: 'bandpass', freq: 900, q: 2 });
       });
-      playNote(ctx, { freq: midi(38), t: t + 0.9, dur: 0.5, type: 'sawtooth', gain: 0.24, cutoff: 400, release: 0.4, dest });
+      playNote(ctx, { freq: midi(40), t: t + 0.78, dur: 0.4, type: 'triangle', gain: 0.16, cutoff: 500, release: 0.34, dest });
       break;
     }
     case 'breathe':
-      breathInto(ctx, dest, t, 0.14);
+      breathInto(ctx, dest, t, 0.1);
       break;
     case 'whoosh':
-      noiseHit(ctx, dest, { t, dur: 0.32, gain: 0.2, filter: 'bandpass', freq: 900, q: 0.8 });
+      noiseHit(ctx, dest, { t, dur: 0.3, gain: 0.14, filter: 'bandpass', freq: 900, q: 0.8 });
       break;
     case 'click':
-      playNote(ctx, { freq: 1400, t, dur: 0.03, type: 'sine', gain: 0.08, release: 0.03, dest });
+      playNote(ctx, { freq: 1400, t, dur: 0.03, type: 'sine', gain: 0.05, release: 0.03, dest });
       break;
     case 'magic':
       [84, 88, 91, 96].forEach((n, i) =>
-        playNote(ctx, { freq: midi(n), t: t + i * 0.04, dur: 0.12, type: 'sine', gain: 0.1, release: 0.14, dest })
+        playNote(ctx, { freq: midi(n), t: t + i * 0.04, dur: 0.12, type: 'sine', gain: 0.07, release: 0.14, dest })
       );
+      break;
+    case 'levelUp':
+      // ترقية المستوى: آرپيجيو صاعد لامع ومحفّز
+      [72, 76, 79, 84, 88].forEach((n, i) =>
+        playNote(ctx, { freq: midi(n), t: t + i * 0.07, dur: 0.16, type: 'triangle', gain: 0.14, release: 0.22, dest })
+      );
+      playNote(ctx, { freq: midi(91), t: t + 0.36, dur: 0.34, type: 'sine', gain: 0.11, release: 0.3, dest });
       break;
   }
 }
@@ -300,12 +309,12 @@ const TRACKS: Record<TrackKey, TrackDef> = {
       [46, 50, 53],
     ],
     arpSteps: [0, -1, 1, -1, 2, -1, 1, -1, 0, -1, 2, -1, 1, -1, 0, -1],
-    arpWave: 'sawtooth',
-    bassWave: 'sawtooth',
+    arpWave: 'triangle',
+    bassWave: 'triangle',
     kick: [0, 6, 8, 14],
     snare: [4, 12],
     hat: [2, 10],
-    padGain: 0.05,
+    padGain: 0.04,
     drone: [38, 41],
     breath: true,
   },
@@ -429,8 +438,8 @@ let currentTrack: TrackKey | null = null;
 let stepIdx = 0;
 
 // مستوى موسيقى الخلفية الثابت، ومستواه وقت النطق (خفض شبه كامل)
-const MUSIC_VOLUME = 0.85;
-const DUCK_VOLUME = 0.03;
+const MUSIC_VOLUME = 0.5;
+const DUCK_VOLUME = 0.02;
 let musicDucked = false;
 
 function ensureMusicGain(ctx: AudioContext): GainNode | null {
@@ -469,26 +478,26 @@ function tick(): void {
   // آرپيجيو
   const a = track.arpSteps[step];
   if (a >= 0) {
-    playNote(ctx, { freq: midi(chord[a % chord.length] + 12), t, dur: stepDur * 1.4, type: track.arpWave, gain: 0.1, release: 0.14, cutoff: 2800, dest });
+    playNote(ctx, { freq: midi(chord[a % chord.length] + 12), t, dur: stepDur * 1.4, type: track.arpWave, gain: 0.07, release: 0.14, cutoff: 2400, dest });
   }
   // باص
   if (step % 4 === 0) {
-    playNote(ctx, { freq: midi(chord[0] - 24), t, dur: stepDur * 3.4, type: track.bassWave, gain: 0.2, release: 0.22, cutoff: 720, dest });
+    playNote(ctx, { freq: midi(chord[0] - 24), t, dur: stepDur * 3.4, type: track.bassWave, gain: 0.13, release: 0.22, cutoff: 620, dest });
   }
   // وسادة
   if (step % 4 === 0 && track.padGain > 0) {
     for (const n of chord) {
-      playNote(ctx, { freq: midi(n - 12), t, dur: stepDur * 4.2, type: 'sawtooth', gain: track.padGain, attack: 0.35, release: 0.6, cutoff: 1300, dest });
+      playNote(ctx, { freq: midi(n - 12), t, dur: stepDur * 4.2, type: 'sawtooth', gain: track.padGain, attack: 0.35, release: 0.6, cutoff: 1100, dest });
     }
   }
   // درون (الزعيم)
   if (track.drone && step === 0) {
     for (const n of track.drone) {
-      playNote(ctx, { freq: midi(n), t, dur: stepDur * 17, type: 'sawtooth', gain: 0.05, attack: 0.9, release: 1.4, cutoff: 320, dest });
+      playNote(ctx, { freq: midi(n), t, dur: stepDur * 17, type: 'triangle', gain: 0.035, attack: 0.9, release: 1.4, cutoff: 300, dest });
     }
   }
   // نَفَس الزعيم
-  if (track.breath && step === 0) breathInto(ctx, dest, t, 0.05);
+  if (track.breath && step === 0) breathInto(ctx, dest, t, 0.035);
 
   // إيقاع
   if (track.kick.includes(step)) drumKick(ctx, dest, t);

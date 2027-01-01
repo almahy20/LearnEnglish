@@ -18,10 +18,10 @@ import type {
 } from '@/types';
 import { loadUnits, loadWords } from '@/lib/dataLoader';
 import { createInitialState, gradeWord } from '@/lib/srs';
-import { loadLocalState, saveLocalState } from '@/lib/storage';
+import { loadLocalState, readStoredTheme, saveLocalState } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
 import { pullProgressFromCloud, pushProgressToCloud } from '@/lib/sync';
-import { playTone, setAudioEnabled } from '@/lib/audio';
+import { playTone, setAudioEnabled, setPreferredVoice } from '@/lib/audio';
 import { emitCelebration } from '@/lib/celebrate';
 
 /* مفتاح تخزين جلسة Supabase (لازم يطابق storageKey في src/lib/supabase.ts) */
@@ -29,20 +29,40 @@ const AUTH_STORAGE_KEY = 'le.supabase.auth';
 
 /* الشاشات المعروفة — بنستخدمها للتنقّل من الإشعارات (deep-link) */
 const ROUTES: RouteKey[] = [
-  'home', 'skills', 'lesson', 'words', 'coach', 'play', 'game', 'rooms', 'progress', 'mistakes', 'settings',
+  'home', 'skills', 'lesson', 'words', 'coach', 'play', 'game', 'shadow', 'rooms', 'progress', 'mistakes', 'settings',
 ];
 
 /* يقرأ الجلسة المحفوظة من localStorage بشكل متزامن — عشان التطبيق يفتح أوفلاين
-   من غير ما يستنّى أي نداء شبكة، فالمستخدم المسجّل يدخل حتى بدون إنترنت. */
+   من غير ما يستنّى أي نداء شبكة، فالمستخدم المسجّل يدخل حتى بدون إنترنت.
+   الشروط هنا لازم تطابق تعريف Supabase للجلسة الصالحة (access + refresh + expires_at)
+   عشان ما نبنيش حالة React على جلسة العميل نفسه بيرفضها. */
 function readStoredSession(): Session | null {
   try {
     const raw = localStorage.getItem(AUTH_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Session | null;
-    if (parsed && parsed.access_token && parsed.user && parsed.user.id) return parsed;
+    if (
+      parsed &&
+      parsed.access_token &&
+      parsed.refresh_token &&
+      typeof parsed.expires_at === 'number' &&
+      parsed.user &&
+      parsed.user.id
+    ) {
+      return parsed;
+    }
     return null;
   } catch {
     return null;
+  }
+}
+
+/* يمسح الجلسة المحفوظة محلياً */
+function clearStoredSession(): void {
+  try {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+  } catch {
+    /* ignore */
   }
 }
 
@@ -97,7 +117,14 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [state, setState] = useState<AppProgressState>(() => createInitialState());
+  const [state, setState] = useState<AppProgressState>(() => {
+    const base = createInitialState();
+    const storedTheme = readStoredTheme();
+    return {
+      ...base,
+      ...(storedTheme ? { theme: storedTheme } : {}),
+    };
+  });
   const [words, setWords] = useState<WordItem[]>([]);
   const [units, setUnits] = useState<UnitItem[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
@@ -108,9 +135,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [feedback, setFeedback] = useState<FeedbackModalState | null>(null);
 
   const syncTimerRef = useRef<number | null>(null);
+  const firstDirtyAtRef = useRef<number | null>(null);
   const stateRef = useRef(state);
-  stateRef.current = state;
+  const persistReadyRef = useRef(false);
   const pushedNameRef = useRef('');
+
+  // حدّث الـref بعد الـcommit بدل الكتابة أثناء الرسم
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
+  // احفظ الحالة محلياً بعد أي تغيير (جانب خارج مُحدّث setState)
+  useEffect(() => {
+    if (!persistReadyRef.current) return;
+    void saveLocalState(state, session?.user?.id);
+  }, [state, session?.user?.id]);
 
   // Apply light/dark theme to document element
   useEffect(() => {
@@ -121,6 +160,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setAudioEnabled(state.soundEnabled);
   }, [state.soundEnabled]);
+
+  // زامن صوت المتصفح المختار مع محرّك النطق
+  useEffect(() => {
+    setPreferredVoice(state.speechVoice);
+  }, [state.speechVoice]);
 
   // احفظ اسم العرض على حسابك (metadata) ليبقى ثابتاً على كل أجهزتك
   useEffect(() => {
@@ -156,50 +200,109 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // عشان التطبيق مايتعلّقش على شاشة التحميل لما الجهاز يبقى بدون إنترنت.
   useEffect(() => {
     let active = true;
-    let settled = false;
+    let authoritative = false; // خلّص نداء getSession؟ (وقتها المهلة القصيرة مالهاش لزمة)
+    let repairing = false;
+    let needRepair = false;
 
-    const apply = (next: Session | null) => {
+    /* الجلسة موجودة في التخزين لكن عميل Supabase مش شايفها (تجديث التوكن فشل
+       مؤقتاً بسبب الشبكة). لازم نعيد تأسيسها داخل العميل نفسه، مش في حالة React
+       بس — لأن المزامنة والمدرّب وإشعارات الدفع كلهم بيقروا جلسة العميل مباشرة،
+       فمن غير كده بيقولوا «سجّل الدخول أولاً» رغم إن الواجهة بتبيّن إنك مسجّل. */
+    const repairClientSession = (stored: Session) => {
+      if (repairing || !stored.refresh_token) return;
+      repairing = true;
+      void supabase.auth
+        .setSession({ access_token: stored.access_token, refresh_token: stored.refresh_token })
+        .then(({ data, error }) => {
+          if (!active) return;
+          if (data.session) {
+            needRepair = false;
+            setSession(data.session);
+            setAuthLoading(false);
+            return;
+          }
+          // خطأ شبكة مؤقت → نسيب الجلسة كما هي وهنعيد المحاولة لما الشبكة ترجع
+          if (error && (error as { name?: string }).name === 'AuthRetryableFetchError') return;
+          // توكن التجديد مرفوض فعلاً → الجلسة خلصت بجد، نرجع لشاشة الدخول
+          needRepair = false;
+          clearStoredSession();
+          setSession(null);
+          setAuthLoading(false);
+        })
+        .catch(() => {
+          /* ignore */
+        })
+        .finally(() => {
+          repairing = false;
+        });
+    };
+
+    /* بنقبل أي جلسة جديدة، لكن بنرفض «null» طالما لسه فيه جلسة محفوظة في التخزين،
+       وبنسجّل إننا محتاجين نعيد تأسيس جلسة العميل.
+       الاستثناء الوحيد: حدث خروج حقيقي (SIGNED_OUT). */
+    const apply = (next: Session | null, force = false) => {
       if (!active) return;
+      if (!next && !force) {
+        const stored = readStoredSession();
+        if (stored) {
+          needRepair = true;
+          setSession(stored);
+          setAuthLoading(false);
+          repairClientSession(stored);
+          return;
+        }
+      }
+      needRepair = false;
       setSession(next);
       setAuthLoading(false);
-    };
-    const finishOnline = (next: Session | null) => {
-      if (settled) return;
-      settled = true;
-      apply(next);
-    };
-    const finishOffline = () => {
-      if (settled) return;
-      settled = true;
-      apply(readStoredSession());
     };
 
     // فيه جلسة محفوظة؟ افتح التطبيق على طول من غير انتظار الشبكة.
     const cached = readStoredSession();
     if (cached) apply(cached);
 
-    // لو النداء اتعلّق (أوفلاين)، اكمل بالجلسة المحلية بعد مهلة قصيرة.
-    const timer = window.setTimeout(finishOffline, 2500);
+    // لو النداء اتعلّق (أوفلاين)، ما نسيبهوش على شاشة التحميل.
+    const timer = window.setTimeout(() => {
+      if (authoritative) return;
+      setAuthLoading(false);
+    }, 2500);
 
     supabase.auth
       .getSession()
       .then(({ data }) => {
+        authoritative = true;
         window.clearTimeout(timer);
-        finishOnline(data.session ?? null);
+        apply(data.session ?? null);
       })
       .catch(() => {
+        authoritative = true;
         window.clearTimeout(timer);
-        finishOffline();
+        setAuthLoading(false);
       });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return;
-      settled = true;
+      if (event === 'SIGNED_OUT') {
+        apply(null, true);
+        return;
+      }
       apply(nextSession ?? null);
     });
+
+    // لما الشبكة ترجع أو التاب يبان تاني، نعيد محاولة تأسيس الجلسة لو لسه محتاجة.
+    const retry = () => {
+      if (!needRepair) return;
+      const stored = readStoredSession();
+      if (stored) repairClientSession(stored);
+    };
+    window.addEventListener('online', retry);
+    document.addEventListener('visibilitychange', retry);
+
     return () => {
       active = false;
       window.clearTimeout(timer);
+      window.removeEventListener('online', retry);
+      document.removeEventListener('visibilitychange', retry);
       sub.subscription.unsubscribe();
     };
   }, []);
@@ -220,6 +323,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ...local,
         displayName: local.displayName === 'متعلّم' ? metaName : local.displayName,
       };
+      persistReadyRef.current = true;
       setState(initial);
 
       try {
@@ -227,7 +331,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const { state: merged } = await pullProgressFromCloud(uid, initial);
         if (!active) return;
         setState(merged);
-        await saveLocalState(merged, uid);
       } catch {
         // Offline — keep local state seamlessly
       } finally {
@@ -240,8 +343,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [session?.user?.id]);
 
   const scheduleCloudPush = useCallback((uid: string) => {
+    // trailing debounce 2.5s مع سقف أقصى 10s عشان المزامنة ما تتأجّلش للأبد أثناء الاستخدام المكثّف
+    const MAX_WAIT_MS = 10000;
+    const now = Date.now();
+    if (firstDirtyAtRef.current == null) firstDirtyAtRef.current = now;
+    const delay = Math.max(0, Math.min(2500, MAX_WAIT_MS - (now - firstDirtyAtRef.current)));
     if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
     syncTimerRef.current = window.setTimeout(() => {
+      firstDirtyAtRef.current = null;
       void (async () => {
         setSyncing(true);
         try {
@@ -254,17 +363,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
           setSyncing(false);
         }
       })();
-    }, 2500);
+    }, delay);
   }, []);
 
   const updateState = useCallback(
     (updater: (prev: AppProgressState) => AppProgressState) => {
       const uid = session?.user?.id;
-      setState((prev) => {
-        const next = updater(prev);
-        void saveLocalState(next, uid);
-        return next;
-      });
+      persistReadyRef.current = true;
+      setState((prev) => updater(prev));
       if (uid) scheduleCloudPush(uid);
     },
     [session?.user?.id, scheduleCloudPush]
@@ -331,7 +437,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [session?.user?.id]);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    // scope: 'local' بيمسح الجلسة من الجهاز فوراً من غير ما يعتمد على الشبكة
+    // (وبعدها بيحاول يلغيها على السيرفر). كده زرار الخروج يشتغل دايماً حتى لو
+    // عميل Supabase نفسه فقد الجلسة أو النت واقع.
+    try {
+      await supabase.auth.signOut({ scope: 'local' });
+    } catch {
+      /* ignore */
+    }
+    clearStoredSession();
+    setSession(null);
+    setAuthLoading(false);
     setRoute('home');
     setNavParams({});
   }, []);

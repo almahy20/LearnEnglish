@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Bell, X } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { getPushPermission, pushSupported, subscribeToPush } from '@/lib/push';
+import { isStandalone } from '@/components/ui/InstallPrompt';
 
 const SNOOZE_KEY = 'le_push_nudge_snoozed_at';
 const SNOOZE_DAYS = 1;
@@ -19,9 +20,9 @@ function snooze(): void {
 }
 
 /**
- * شريط تنبيه صغير يظهر في أعلى التطبيق لأي مستخدم مسجّل دخول
- * ولم يفعّل إشعارات الخلفية بعد — بغض النظر عن التثبيت.
- * يختفي لمدة 7 أيام لو ضغط «لاحقاً»، ويختفي نهائياً لو فعّل الإشعارات.
+ * شريط تنبيه صغير لأصحاب التطبيق المثبّت الذين لم يفعّلوا إشعارات الخلفية بعد.
+ * لمستخدمي المتصفح نتجنّبه لأن نافذة التثبيت (InstallPrompt) تطلب الإشعارات بالفعل،
+ * فلا نكرّر المطالبة نفسها. يختفي يوماً لو ضغط «لاحقاً»، وينتهي نهائياً بعد التفعيل.
  */
 export function PushNudge() {
   const { user, showFeedback } = useApp();
@@ -30,6 +31,7 @@ export function PushNudge() {
 
   useEffect(() => {
     if (!user?.id) return;
+    if (!isStandalone()) return;
     if (!pushSupported()) return;
     if (getPushPermission() === 'granted') return;
     if (isSnoozed()) return;

@@ -48,6 +48,7 @@ export function createInitialState(): AppProgressState {
     theme: 'light',
     workMode: 'book',
     displayName: 'متعلّم',
+    speechVoice: '',
     lastSyncAt: 0,
   };
 }
@@ -141,6 +142,7 @@ export function gradeWord(
       kind,
       count: (existing?.count || 0) + 1,
       t: now,
+      dirty: true,
     };
     delete bookDeleted[wordId];
   } else if (mistakes[wordId] && box >= 2) {

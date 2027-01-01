@@ -8,9 +8,10 @@ import type {
 } from '@/types';
 import { supabase } from './supabase';
 
-export async function checkCanCreateRoom(): Promise<boolean> {
+export async function checkCanCreateRoom(): Promise<boolean | null> {
   const { data, error } = await supabase.rpc('is_room_creator');
-  if (error) return false;
+  // null = تعذّر الفحص (شبكة/خطأ) — لا نعتبرها "غير مصرّح" عشان ما نخبّيش الزر
+  if (error) return null;
   return Boolean(data);
 }
 

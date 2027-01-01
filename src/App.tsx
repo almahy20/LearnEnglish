@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { Component, useEffect, useState } from 'react';
+import type { ErrorInfo, ReactNode } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { AppProvider, useApp } from '@/context/AppContext';
 import { AppShell } from '@/components/layout/AppShell';
@@ -15,10 +16,59 @@ import { LessonScreen } from '@/screens/LessonScreen';
 import { WordsScreen } from '@/screens/WordsScreen';
 import { CoachScreen } from '@/screens/CoachScreen';
 import { GamesScreen } from '@/screens/GamesScreen';
+import { ShadowingScreen } from '@/screens/ShadowingScreen';
 import { RoomsScreen } from '@/screens/RoomsScreen';
 import { ProgressScreen } from '@/screens/ProgressScreen';
 import { MistakesScreen } from '@/screens/MistakesScreen';
 import { SettingsScreen } from '@/screens/SettingsScreen';
+
+interface ErrorBoundaryState {
+  error: Error | null;
+}
+
+/** حاجز أخطاء يمنع اختفاء التطبيق وراء شاشة بيضاء لو حصل خطأ في أي شاشة. */
+class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { error: null };
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { error };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('خطأ غير متوقع في التطبيق:', error, info);
+  }
+
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div className="app-backdrop flex min-h-screen flex-col items-center justify-center gap-6 px-6 text-center">
+        <LogoMark px={64} className="drop-shadow-[0_10px_28px_rgba(91,75,224,0.35)]" />
+        <div>
+          <h1 className="text-lg font-extrabold text-[var(--text)]">حصل خطأ غير متوقع</h1>
+          <p className="mt-2 max-w-sm text-sm leading-relaxed text-[var(--text-muted)]">
+            حصلت مشكلة أثناء عرض الشاشة. جرّب إعادة المحاولة، ولو استمرت حدّث الصفحة.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => this.setState({ error: null })}
+            className="btn-brand px-5 py-2.5 text-sm"
+          >
+            إعادة المحاولة
+          </button>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-extrabold text-[var(--text)]"
+          >
+            تحديث الصفحة
+          </button>
+        </div>
+      </div>
+    );
+  }
+}
 
 function AuthLoadingSkeleton() {
   return (
@@ -77,6 +127,7 @@ function AppRouter() {
       {route === 'words' && <WordsScreen />}
       {route === 'coach' && <CoachScreen />}
       {(route === 'play' || route === 'game') && <GamesScreen />}
+      {route === 'shadow' && <ShadowingScreen />}
       {route === 'rooms' && <RoomsScreen />}
       {route === 'progress' && <ProgressScreen />}
       {route === 'mistakes' && <MistakesScreen />}
@@ -103,8 +154,10 @@ export function App() {
 
   return (
     <AppProvider>
-      <AppRouter />
-      <Celebration />
+      <ErrorBoundary>
+        <AppRouter />
+        <Celebration />
+      </ErrorBoundary>
       {showSplash && <SplashScreen fading={fadeSplash} />}
     </AppProvider>
   );

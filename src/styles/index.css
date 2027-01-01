@@ -328,6 +328,17 @@ body,
   animation: shakeX 0.35s ease-in-out;
 }
 
+/* مؤشّر مستوى الصوت أثناء التسجيل — أعمدة تتنفّس بين حجمين */
+@keyframes voiceBar {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.55; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+.animate-voice-bar {
+  transform-origin: center;
+  animation: voiceBar 0.9s ease-in-out infinite;
+}
+
 /* ── Motion Layer — انتقالات وحركات موحّدة ─────────────────────────────────── */
 @keyframes fadeInUp {
   0% { opacity: 0; transform: translateY(10px); }
@@ -732,8 +743,8 @@ body,
 }
 
 @keyframes championBannerPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
-  50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45), 0 10px 24px rgba(245, 158, 11, 0.35); }
+  50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0), 0 10px 30px rgba(245, 158, 11, 0.6); }
 }
 .chat-champion-banner { animation: championBannerPulse 2.4s ease-out infinite; }
 

@@ -38,13 +38,18 @@ import {
   ChoiceButton,
   GameHud,
   GameTopBar,
+  LevelUpOverlay,
+  MAX_LEVEL,
+  questionTime,
   ResultScreen,
+  ROUNDS_PER_LEVEL,
   useCountdown,
   useGameMusic,
+  useLevelFlow,
   useReveal,
   useSession,
 } from '@/components/games/GameKit';
-import { BossEmbers, BossHealthBar, DemonBoss, type BossFx } from '@/components/games/BossArena';
+import { BossAvatar, BOSS_CHAIN, BossEmbers, BossHealthBar, type BossFx, type BossKind } from '@/components/games/BossArena';
 import type { BookLesson, BusuuData, UnitSentence, WordItem, WorkMode, ZeroImgData } from '@/types';
 
 type GameKey = 'match' | 'rain' | 'boss' | 'pairs' | 'missing' | 'gq' | 'listen' | 'ord' | 'ss' | 'sg';
@@ -52,7 +57,7 @@ type GameKey = 'match' | 'rain' | 'boss' | 'pairs' | 'missing' | 'gq' | 'listen'
 const WORD_GAMES: Array<{ key: GameKey; title: string; desc: string; icon: typeof Grid2x2; tone: string }> = [
   { key: 'match', title: 'طابِق الكلمات', desc: 'وصّل ٤ كلمات إنجليزية بمعانيها العربية بسرعة', icon: Grid2x2, tone: 'bg-[var(--brand-soft)] text-[var(--brand)]' },
   { key: 'rain', title: 'الكلمات المتساقطة', desc: 'اختر المعنى الصحيح قبل ما الكلمة توصل لأسفل الشاشة', icon: ArrowDown, tone: 'bg-[var(--sky-soft)] text-[var(--sky)]' },
-  { key: 'boss', title: 'معركة الزعيم', desc: '٨ ضربات تُسقط الزعيم و٣ قلوب ليك — كل إجابة خطأ تفقدك قلب', icon: Shield, tone: 'bg-[var(--rose-soft)] text-[var(--rose)]' },
+  { key: 'boss', title: 'معركة الزعيم', desc: 'سلسلة ٥ زعماء كل واحد أقوى وبطريقة لعب مختلفة — حتى ملك الشياطين', icon: Shield, tone: 'bg-[var(--rose-soft)] text-[var(--rose)]' },
   { key: 'pairs', title: 'صيّاد الأزواج', desc: 'كروت مقلوبة — افتكر أماكنها واجمع ٤ أزواج', icon: Layers, tone: 'bg-[var(--mint-soft)] text-[var(--mint)]' },
   { key: 'missing', title: 'الحرف الناقص', desc: 'أكمل الحرف الناقص في الكلمة', icon: Zap, tone: 'bg-[var(--amber-soft)] text-[var(--amber)]' },
 ];
@@ -293,10 +298,35 @@ function sampleWords(pool: WordItem[], count: number): WordItem[] {
   return shuffle(pool).slice(0, count);
 }
 
+// الأسئلة المصدرية بتحط الإجابة الصح في أول اختيار غالبًا — نخلط الاختيارات ونعيد حساب مكان الإجابة
+function shuffleQuizOptions(item: GrammarQuizItem): GrammarQuizItem {
+  const correct = item.opts[item.a];
+  if (correct == null) return item;
+  const opts = shuffle(item.opts);
+  return { ...item, opts, a: opts.indexOf(correct) };
+}
+
+// نبني كومة بطول مناسب للمستويات كلها عن طريق تكرار المجموعة المتاحة (لو أقل من المطلوب)
+function buildPool<T>(base: T[], n: number): T[] {
+  if (base.length === 0) return [];
+  const out: T[] = [];
+  while (out.length < n) out.push(...shuffle(base));
+  return out.slice(0, n);
+}
+
+// إجمالي عناصر الحملة = جولات كل مستوى × عدد المستويات
+const CAMPAIGN_SIZE = ROUNDS_PER_LEVEL * MAX_LEVEL;
+
+// وقت السؤال حسب المستوى: المستوى الأول أطول، ويقل كل ما المستوى يعلى
+function levelTime(level: number, firstTime: number): number {
+  return level <= 1 ? firstTime : questionTime(level);
+}
+
 /* 1. True Flip-Card Memory Pairs Game */
 function FlipPairsGame({ words, onBack, onGrade }: GameProps) {
   const session = useSession();
   useGameMusic('pairs');
+  const flow = useLevelFlow();
   const [seed, setSeed] = useState(0);
   const [flipped, setFlipped] = useState<string[]>([]);
   const [solved, setSolved] = useState<Set<number>>(new Set());
@@ -309,25 +339,43 @@ function FlipPairsGame({ words, onBack, onGrade }: GameProps) {
     if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
   }, []);
 
+  // كل مستوى بيزوّد عدد الأزواج (٤ ← ٨) فالصعوبة بتتدرّج
+  const pairCount = 3 + flow.level;
+
   const deck = useMemo(() => {
-    const picked = sampleWords(words, 4);
+    const picked = sampleWords(words, pairCount);
     const cards = picked.flatMap((w) => [
       { key: `en-${w.id}`, wordId: w.id, text: w.en, lang: 'en' as const },
       { key: `ar-${w.id}`, wordId: w.id, text: w.ar, lang: 'ar' as const },
     ]);
     return shuffle(cards);
-  }, [words, seed]);
+  }, [words, seed, pairCount]);
 
-  const done = solved.size === 4 && deck.length > 0;
+  // كومة كروت جديدة مع كل مستوى
+  useEffect(() => {
+    setSeed((s) => s + 1);
+  }, [flow.level]);
+
+  const pairsTotal = deck.length / 2;
+  const levelDone = pairsTotal > 0 && solved.size === pairsTotal;
+
+  // خلّص أزواج المستوى ← رقّي المستوى (أو اعرض النتيجة النهائية)
+  useEffect(() => {
+    if (!levelDone) return;
+    setSolved(new Set());
+    setFlipped([]);
+    flow.completeLevel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [levelDone]);
 
   useEffect(() => {
-    if (done) return;
+    if (flow.finished || flow.levelUp) return;
     const t = window.setInterval(() => setSeconds((s) => s + 1), 1000);
     return () => window.clearInterval(t);
-  }, [done]);
+  }, [flow.finished, flow.levelUp]);
 
   function flip(card: (typeof deck)[number]) {
-    if (done || flipped.length === 2 || flipped.includes(card.key) || solved.has(card.wordId)) return;
+    if (levelDone || flow.levelUp || flipped.length === 2 || flipped.includes(card.key) || solved.has(card.wordId)) return;
     if (card.lang === 'en') speakEnglish(card.text);
     const next = [...flipped, card.key];
     setFlipped(next);
@@ -348,20 +396,21 @@ function FlipPairsGame({ words, onBack, onGrade }: GameProps) {
     }
   }
 
-  if (done) {
-    const stars = moves <= 6 ? 3 : moves <= 9 ? 2 : 1;
+  if (flow.finished) {
     return (
       <div className="flex flex-col gap-5">
         <GameTopBar title="صيّاد الأزواج" onBack={onBack} />
         <ResultScreen
           title="رائع! لقيت كل الأزواج"
-          stars={stars}
+          stars={session.accuracy >= 90 ? 3 : session.accuracy >= 65 ? 2 : 1}
+          outcome={session.accuracy >= 50 ? 'win' : 'lose'}
           stats={[
             { label: 'نقاط', value: toArabicDigits(session.score) },
             { label: 'محاولات', value: toArabicDigits(moves) },
             { label: 'الوقت', value: `${toArabicDigits(seconds)}ث` },
           ]}
           onReplay={() => {
+            flow.replay();
             setSolved(new Set());
             setFlipped([]);
             setMoves(0);
@@ -376,8 +425,8 @@ function FlipPairsGame({ words, onBack, onGrade }: GameProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      <GameTopBar title="صيّاد الأزواج" right={`${toArabicDigits(solved.size)} / ٤`} onBack={onBack} />
-      <GameHud session={session} timer={seconds} />
+      <GameTopBar title="صيّاد الأزواج" right={`${toArabicDigits(solved.size)} / ${toArabicDigits(pairsTotal)}`} onBack={onBack} />
+      <GameHud session={session} timer={seconds} level={flow.level} maxLevel={flow.maxLevel} />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {deck.map((c) => {
           const isOpen = flipped.includes(c.key) || solved.has(c.wordId);
@@ -403,6 +452,8 @@ function FlipPairsGame({ words, onBack, onGrade }: GameProps) {
           );
         })}
       </div>
+
+      {flow.levelUp && <LevelUpOverlay level={flow.level + 1} maxLevel={flow.maxLevel} />}
     </div>
   );
 }
@@ -411,14 +462,18 @@ function FlipPairsGame({ words, onBack, onGrade }: GameProps) {
 function RainGame({ words, onBack, onGrade }: GameProps) {
   const session = useSession();
   useGameMusic('rain');
+  const flow = useLevelFlow();
   const { register } = session;
   const [seed, setSeed] = useState(0);
   const [lives, setLives] = useState(3);
   const [round, setRound] = useState(0);
+  const [levelCorrect, setLevelCorrect] = useState(0);
   const [dropPct, setDropPct] = useState(4);
   const [paused, setPaused] = useState(false);
   const [result, setResult] = useState<{ picked: number; ok: boolean } | null>(null);
   const timeoutRef = useRef<number | null>(null);
+  // مرجع لقيمة السقوط الحالية — بنقرا منه جوه المؤقّت عشان دالة تحديث الحالة تفضل نقية
+  const dropRef = useRef(4);
 
   // نظّف أي مؤقّت معلّق عند مغادرة اللعبة
   useEffect(() => () => {
@@ -427,24 +482,34 @@ function RainGame({ words, onBack, onGrade }: GameProps) {
 
   const deck = useMemo(() => sampleWords(words, 24), [words, seed]);
   const current = deck[round % Math.max(1, deck.length)];
-  const speed = Math.max(120, 260 - round * 10);
+  // الكلمة بتنزل أسرع كل ما المستوى يعلى
+  const speed = Math.max(110, 260 - round * 10 - (flow.level - 1) * 22);
+  const over = lives <= 0 || flow.finished;
 
   useEffect(() => {
-    if (lives <= 0 || paused) return;
+    if (over || paused || flow.levelUp) return;
     const t = window.setInterval(() => {
-      setDropPct((p) => {
-        if (p >= 84) {
-          register(false);
-          sfx('heartLost');
-          setLives((l) => l - 1);
-          setRound((r) => r + 1);
-          return 4;
-        }
-        return p + 3.4;
-      });
+      if (dropRef.current >= 84) {
+        dropRef.current = 4;
+        setDropPct(4);
+        register(false, 10, 'heartLost');
+        setLives((l) => l - 1);
+        setRound((r) => r + 1);
+      } else {
+        dropRef.current += 3.4;
+        setDropPct(dropRef.current);
+      }
     }, speed);
     return () => window.clearInterval(t);
-  }, [lives, round, paused, speed, register]);
+  }, [over, paused, flow.levelUp, speed, register]);
+
+  // ٥ إجابات صح في المستوى ← رقّي المستوى
+  useEffect(() => {
+    if (levelCorrect < ROUNDS_PER_LEVEL) return;
+    setLevelCorrect(0);
+    flow.completeLevel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [levelCorrect]);
 
   const options = useMemo(() => {
     if (!current) return [];
@@ -452,43 +517,63 @@ function RainGame({ words, onBack, onGrade }: GameProps) {
   }, [current, words]);
 
   function pick(opt: WordItem) {
-    if (!current || lives <= 0 || paused) return;
+    if (!current || over || paused || flow.levelUp) return;
     const ok = opt.id === current.id;
     onGrade(String(current.id), ok, { kind: 'game', question: current.en, said: opt.ar, right: current.ar });
-    register(ok);
+    register(ok, 10, ok ? undefined : 'heartLost');
+    if (ok) setLevelCorrect((c) => c + 1);
     setResult({ picked: opt.id, ok });
     setPaused(true);
     if (!ok) {
-      sfx('heartLost');
       setLives((l) => Math.max(0, l - 1));
     }
     timeoutRef.current = window.setTimeout(() => {
       setResult(null);
       setPaused(false);
+      dropRef.current = 4;
       setDropPct(4);
       setRound((r) => r + 1);
     }, ok ? 420 : 760);
   }
 
-  if (lives <= 0) {
-    const stars = session.score >= 12 ? 3 : session.score >= 7 ? 2 : session.score >= 3 ? 1 : 0;
+  if (over) {
+    const stars = flow.finished
+      ? lives >= 3
+        ? 3
+        : lives === 2
+          ? 2
+          : 1
+      : session.score >= 12
+        ? 3
+        : session.score >= 7
+          ? 2
+          : session.score >= 3
+            ? 1
+            : 0;
     return (
       <div className="flex flex-col gap-5">
         <GameTopBar title="الكلمات المتساقطة" onBack={onBack} />
         <ResultScreen
-          title="انتهت الجولة!"
-          subtitle={`جبت ${toArabicDigits(session.score)} نقطة`}
+          title={flow.finished ? 'صمدت حتى النهاية!' : 'انتهت الجولة!'}
+          subtitle={
+            flow.finished
+              ? `عدّيت كل المستويات بـ ${toArabicDigits(session.score)} نقطة`
+              : `جبت ${toArabicDigits(session.score)} نقطة`
+          }
           stars={stars}
-          outcome={stars === 0 ? 'lose' : 'win'}
+          outcome={flow.finished ? 'win' : stars === 0 ? 'lose' : 'win'}
           stats={[
             { label: 'نقاط', value: toArabicDigits(session.score) },
             { label: 'أفضل كومبو', value: `${toArabicDigits(session.bestStreak)}x` },
             { label: 'دقة', value: `${toArabicDigits(session.accuracy)}%` },
           ]}
           onReplay={() => {
+            flow.replay();
             setSeed((s) => s + 1);
             setLives(3);
             setRound(0);
+            setLevelCorrect(0);
+            dropRef.current = 4;
             setDropPct(4);
             setPaused(false);
             setResult(null);
@@ -502,7 +587,7 @@ function RainGame({ words, onBack, onGrade }: GameProps) {
   return (
     <div className="flex flex-col gap-4">
       <GameTopBar title="الكلمات المتساقطة" onBack={onBack} />
-      <GameHud session={session} lives={lives} maxLives={3} />
+      <GameHud session={session} lives={lives} maxLives={3} level={flow.level} maxLevel={flow.maxLevel} />
 
       <div className="relative h-56 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-soft)]">
         <div
@@ -532,25 +617,44 @@ function RainGame({ words, onBack, onGrade }: GameProps) {
           );
         })}
       </div>
+
+      {flow.levelUp && <LevelUpOverlay level={flow.level + 1} maxLevel={flow.maxLevel} />}
     </div>
   );
 }
 
-/* 3. Boss Battle — معركة الزعيم (شيطان الظلام) */
+/* 3. Boss Battle — سلسلة ٥ زعماء: كل وحش أقوى وبطريقة لعب مختلفة حتى ملك الشياطين */
+type BossMechanic = 'meaning' | 'reverse' | 'listen';
+
+const BOSS_MECHANICS: Record<BossKind, BossMechanic> = {
+  imp: 'meaning',
+  ogre: 'reverse',
+  ghost: 'listen',
+  dragon: 'meaning',
+  king: 'reverse',
+};
+
+const MAX_HEARTS = 3;
+
 function BossGame({ words, onBack, onGrade }: GameProps) {
   const session = useSession();
   useGameMusic('boss');
+  const flow = useLevelFlow(BOSS_CHAIN.length);
   const { reveal, stateFor, revealState } = useReveal(820);
+
+  const boss = BOSS_CHAIN[flow.level - 1];
+  const mechanic = BOSS_MECHANICS[boss.kind];
+  // الزعماء الأقوى (التنين والملك) بيضغطوا عليك بعدّاد وقت للسؤال
+  const bossTime = flow.level >= 4 ? Math.max(6, 12 - flow.level) : 0;
+
   const [seed, setSeed] = useState(0);
   const [round, setRound] = useState(0);
-  const [hearts, setHearts] = useState(3);
-  const [bossHp, setBossHp] = useState(8);
+  const [hearts, setHearts] = useState(MAX_HEARTS);
+  const [bossHp, setBossHp] = useState(boss.hp);
   const [fx, setFx] = useState<BossFx>('none');
   const [fxKey, setFxKey] = useState(0);
+  const [playing, setPlaying] = useState(false);
   const [outcome, setOutcome] = useState<'win' | 'lose' | null>(null);
-
-  const MAX_HP = 8;
-  const MAX_HEARTS = 3;
 
   const aliveRef = useRef(true);
   useEffect(() => {
@@ -559,11 +663,20 @@ function BossGame({ words, onBack, onGrade }: GameProps) {
       aliveRef.current = false;
     };
   }, []);
-  const later = (ms: number, fn: () => void) => {
+  const later = useCallback((ms: number, fn: () => void) => {
     window.setTimeout(() => {
       if (aliveRef.current) fn();
     }, ms);
-  };
+  }, []);
+
+  // عند ظهور زعيم جديد: قلوب كاملة + صحّة الزعيم + كومة أسئلة جديدة
+  useEffect(() => {
+    setBossHp(boss.hp);
+    setHearts(MAX_HEARTS);
+    setFx('none');
+    setRound(0);
+    setSeed((s) => s + 1);
+  }, [boss.kind, boss.hp]);
 
   const deck = useMemo(() => sampleWords(words, 16), [words, seed]);
   const current = deck[round % Math.max(1, deck.length)];
@@ -572,69 +685,112 @@ function BossGame({ words, onBack, onGrade }: GameProps) {
     return shuffle([current, ...sampleWords(words.filter((w) => w.id !== current.id), 3)]);
   }, [current, words]);
 
-  const busy = outcome !== null || fx === 'dying' || fx === 'glory';
+  const busy = outcome !== null || fx === 'dying' || fx === 'glory' || flow.levelUp;
 
-  function attack(opt: WordItem) {
-    if (!current || busy) return;
-    const ok = opt.id === current.id;
-    onGrade(String(current.id), ok, { kind: 'game', question: current.en, said: opt.ar, right: current.ar });
-    // صوت ضرب الوحش عند الإجابة الصح، وصوت خطأ عند الغلط
-    session.register(ok, 10, ok ? 'hit' : 'wrong');
+  const play = useCallback(() => {
+    if (!current) return;
+    speakEnglish(current.en);
+    setPlaying(true);
+    window.setTimeout(() => setPlaying(false), 950);
+  }, [current]);
+
+  // في مستوى "اسمع" بتسمع الكلمة تلقائياً مع كل سؤال جديد
+  useEffect(() => {
+    if (mechanic !== 'listen' || revealState || !current) return;
+    const t = window.setTimeout(() => speakEnglish(current.en), 300);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mechanic, round, seed, revealState]);
+
+  const timeLeft = useCountdown(
+    bossTime,
+    bossTime > 0 && Boolean(current) && !busy && !revealState,
+    () => resolve(false, null, ''),
+    `${boss.kind}-${round}`
+  );
+
+  function resolve(ok: boolean, key: number | null, said: string) {
+    if (!current) return;
+    const isMeaning = mechanic === 'meaning';
+    onGrade(String(current.id), ok, {
+      kind: 'game',
+      question: isMeaning ? current.en : current.ar,
+      said,
+      right: isMeaning ? current.ar : current.en,
+    });
+    // صوت ضرب الزعيم عند الصح، وصوت فقدان قلب عند الغلط
+    session.register(ok, 10, ok ? 'hit' : 'heartLost');
     setFxKey((k) => k + 1);
 
     if (ok) {
       const hp = Math.max(0, bossHp - 1);
       setBossHp(hp);
       if (hp <= 0) {
-        // ضربة قاضية: الوحش يموت بصوت ثقيل
+        // ضربة قاضية على الزعيم
         sfx('heavyHit');
         setFx('dying');
-        later(1500, () => setOutcome('win'));
+        later(1500, () => {
+          if (flow.isLast) {
+            setOutcome('win');
+          } else {
+            setFx('none');
+            flow.completeLevel();
+          }
+        });
       } else {
         setFx('hurt');
         later(430, () => setFx('none'));
-        reveal(opt.id, true, () => setRound((r) => r + 1));
+        reveal(key ?? current.id, true, () => setRound((r) => r + 1));
       }
+      return;
+    }
+
+    const h = Math.max(0, hearts - 1);
+    setHearts(h);
+    if (h <= 0) {
+      // الزعيم ينتصر
+      setFx('glory');
+      later(260, () => sfx('laugh'));
+      later(1650, () => setOutcome('lose'));
     } else {
-      const h = Math.max(0, hearts - 1);
-      setHearts(h);
-      if (h <= 0) {
-        // الزعيم ينتصر: ضحكة ساخرة + أنيميشن الانتصار
-        sfx('laugh');
-        setFx('glory');
-        later(1650, () => setOutcome('lose'));
-      } else {
-        sfx('heartLost');
-        setFx('taunt');
-        later(640, () => setFx('none'));
-        reveal(opt.id, false, () => setRound((r) => r + 1));
-      }
+      setFx('taunt');
+      later(640, () => {
+        setFx('none');
+        if (key != null) reveal(key, false, () => setRound((r) => r + 1));
+        else setRound((r) => r + 1);
+      });
     }
   }
 
+  function attack(opt: WordItem) {
+    if (!current || busy) return;
+    const ok = opt.id === current.id;
+    resolve(ok, opt.id, mechanic === 'meaning' ? opt.ar : opt.en);
+  }
+
   if (outcome) {
-    const stars =
-      outcome === 'win' ? (hearts === MAX_HEARTS ? 3 : hearts === MAX_HEARTS - 1 ? 2 : 1) : undefined;
+    const stars = outcome === 'win' ? (hearts >= MAX_HEARTS ? 3 : hearts >= MAX_HEARTS - 1 ? 2 : 1) : undefined;
     return (
       <div className="flex flex-col gap-5">
         <GameTopBar title="معركة الزعيم" onBack={onBack} />
         <ResultScreen
-          title={outcome === 'win' ? 'انتصرت على شيطان الظلام!' : 'الزعيم انتصر — جرّب تاني'}
-          subtitle={outcome === 'win' ? 'الوحش سقط أرضاً' : 'هزمك الزعيم هذه المرة'}
+          title={outcome === 'win' ? 'قهرت ملك الشياطين!' : 'الزعيم انتصر — جرّب تاني'}
+          subtitle={outcome === 'win' ? 'كل الزعماء سقطوا واحداً تلو الآخر' : `سقطت أمام ${boss.name}`}
           stars={stars}
           outcome={outcome}
           stats={[
             { label: 'نقاط', value: toArabicDigits(session.score) },
-            { label: 'أفضل كومبو', value: `${toArabicDigits(session.bestStreak)}x` },
+            { label: 'وصلت للمستوى', value: `${toArabicDigits(flow.level)} / ${toArabicDigits(flow.maxLevel)}` },
             { label: 'دقة', value: `${toArabicDigits(session.accuracy)}%` },
           ]}
           onReplay={() => {
-            setSeed((s) => s + 1);
-            setRound(0);
-            setHearts(MAX_HEARTS);
-            setBossHp(MAX_HP);
-            setFx('none');
+            flow.replay();
             setOutcome(null);
+            setHearts(MAX_HEARTS);
+            setBossHp(BOSS_CHAIN[0].hp);
+            setFx('none');
+            setRound(0);
+            setSeed((s) => s + 1);
           }}
           onBack={onBack}
         />
@@ -644,11 +800,21 @@ function BossGame({ words, onBack, onGrade }: GameProps) {
 
   const dying = fx === 'dying';
   const glory = fx === 'glory';
+  const hint =
+    mechanic === 'meaning'
+      ? 'اختر المعنى العربي الصح لتضرب الزعيم'
+      : mechanic === 'reverse'
+        ? 'اختر الكلمة الإنجليزية الصح لتضرب الزعيم'
+        : 'اسمع الكلمة واختر كتابتها الصح';
 
   return (
     <div className="flex flex-col gap-4">
-      <GameTopBar title="معركة الزعيم" onBack={onBack} />
-      <GameHud session={session} lives={hearts} maxLives={MAX_HEARTS} />
+      <GameTopBar
+        title="معركة الزعيم"
+        right={`${toArabicDigits(flow.level)} / ${toArabicDigits(flow.maxLevel)}`}
+        onBack={onBack}
+      />
+      <GameHud session={session} lives={hearts} maxLives={MAX_HEARTS} level={flow.level} maxLevel={flow.maxLevel} timer={bossTime > 0 ? timeLeft : undefined} timerTotal={bossTime} />
 
       <div className={`boss-arena${fx === 'hurt' || glory ? ' is-shaking' : ''}`}>
         <BossEmbers />
@@ -664,10 +830,10 @@ function BossGame({ words, onBack, onGrade }: GameProps) {
           </span>
         )}
 
-        <BossHealthBar hp={bossHp} max={MAX_HP} name="شيطان الظلام" />
+        <BossHealthBar hp={bossHp} max={boss.hp} name={boss.name} />
 
         <div className="relative z-[2] mt-3">
-          <DemonBoss fx={fx} fxKey={fxKey} />
+          <BossAvatar boss={boss} fx={fx} fxKey={fxKey} />
           {fx === 'hurt' && (
             <span
               key={fxKey}
@@ -679,13 +845,26 @@ function BossGame({ words, onBack, onGrade }: GameProps) {
         </div>
 
         <div className="relative z-[3] mt-4 text-center">
-          <div className="text-[11px] font-bold text-white/60">اضرب الزعيم بالإجابة الصح</div>
-          <div
-            className="mt-1.5 inline-block rounded-2xl bg-white/10 px-5 py-2 font-latin text-2xl font-extrabold text-white"
-            dir="ltr"
-          >
-            {current?.en}
-          </div>
+          <div className="text-[11px] font-bold text-white/60">{hint}</div>
+          {mechanic === 'listen' ? (
+            <button
+              type="button"
+              onClick={play}
+              className={`mt-2 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 text-white transition-transform active:scale-95 ${
+                playing ? 'animate-combo' : ''
+              }`}
+              aria-label="اسمع الكلمة"
+            >
+              <Volume2 className="h-8 w-8" />
+            </button>
+          ) : (
+            <div
+              className="mt-1.5 inline-block rounded-2xl bg-white/10 px-5 py-2 font-latin text-2xl font-extrabold text-white"
+              dir={mechanic === 'reverse' ? 'rtl' : 'ltr'}
+            >
+              {mechanic === 'reverse' ? current?.ar : current?.en}
+            </div>
+          )}
         </div>
       </div>
 
@@ -696,12 +875,15 @@ function BossGame({ words, onBack, onGrade }: GameProps) {
             state={stateFor(opt.id)}
             disabled={busy || Boolean(revealState)}
             onClick={() => attack(opt)}
-            dir="rtl"
+            dir={mechanic === 'meaning' ? 'rtl' : 'ltr'}
+            className={mechanic === 'meaning' ? '' : 'font-latin'}
           >
-            {opt.ar}
+            {mechanic === 'meaning' ? opt.ar : opt.en}
           </ChoiceButton>
         ))}
       </div>
+
+      {flow.levelUp && <LevelUpOverlay level={flow.level + 1} maxLevel={flow.maxLevel} />}
     </div>
   );
 }
@@ -710,6 +892,7 @@ function BossGame({ words, onBack, onGrade }: GameProps) {
 function MatchGame({ words, onBack, onGrade }: GameProps) {
   const session = useSession();
   useGameMusic('match');
+  const flow = useLevelFlow();
   const [seed, setSeed] = useState(0);
   const [selEn, setSelEn] = useState<number | null>(null);
   const [matched, setMatched] = useState<Set<number>>(new Set());
@@ -722,9 +905,24 @@ function MatchGame({ words, onBack, onGrade }: GameProps) {
     if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
   }, []);
 
-  const items = useMemo(() => sampleWords(words, 4), [words, seed]);
+  // كل مستوى بيزوّد عدد الأزواج
+  const pairCount = 3 + flow.level;
+
+  const items = useMemo(() => sampleWords(words, pairCount), [words, seed, pairCount]);
   const arList = useMemo(() => shuffle(items), [items]);
-  const done = matched.size === items.length && items.length > 0;
+  const levelDone = matched.size === items.length && items.length > 0;
+
+  useEffect(() => {
+    setSeed((s) => s + 1);
+  }, [flow.level]);
+
+  useEffect(() => {
+    if (!levelDone) return;
+    setMatched(new Set());
+    setSelEn(null);
+    flow.completeLevel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [levelDone]);
 
   function pickAr(w: WordItem) {
     if (selEn == null || matched.has(w.id) || feedback) return;
@@ -763,20 +961,22 @@ function MatchGame({ words, onBack, onGrade }: GameProps) {
     return 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--brand)]';
   }
 
-  if (done) {
-    const stars = moves <= 4 ? 3 : moves <= 6 ? 2 : 1;
+  if (flow.finished) {
+    const stars = session.accuracy >= 90 ? 3 : session.accuracy >= 65 ? 2 : 1;
     return (
       <div className="flex flex-col gap-5">
         <GameTopBar title="طابِق الكلمات" onBack={onBack} />
         <ResultScreen
           title="أحسنت! طابقت الكل"
           stars={stars}
+          outcome={session.accuracy >= 50 ? 'win' : 'lose'}
           stats={[
             { label: 'نقاط', value: toArabicDigits(session.score) },
             { label: 'محاولات', value: toArabicDigits(moves) },
             { label: 'أفضل كومبو', value: `${toArabicDigits(session.bestStreak)}x` },
           ]}
           onReplay={() => {
+            flow.replay();
             setMatched(new Set());
             setSelEn(null);
             setFeedback(null);
@@ -792,7 +992,7 @@ function MatchGame({ words, onBack, onGrade }: GameProps) {
   return (
     <div className="flex flex-col gap-5">
       <GameTopBar title="طابِق الكلمات" right={`${toArabicDigits(matched.size)} / ${toArabicDigits(items.length)}`} onBack={onBack} />
-      <GameHud session={session} />
+      <GameHud session={session} level={flow.level} maxLevel={flow.maxLevel} />
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-2.5" dir="ltr">
           {items.map((w) => (
@@ -824,6 +1024,8 @@ function MatchGame({ words, onBack, onGrade }: GameProps) {
           ))}
         </div>
       </div>
+
+      {flow.levelUp && <LevelUpOverlay level={flow.level + 1} maxLevel={flow.maxLevel} />}
     </div>
   );
 }
@@ -832,12 +1034,14 @@ function MatchGame({ words, onBack, onGrade }: GameProps) {
 function MissingLetterGame({ words, onBack, onGrade }: GameProps) {
   const session = useSession();
   useGameMusic('missing');
-  const { reveal, stateFor } = useReveal(760);
+  const flow = useLevelFlow();
+  const { reveal, stateFor, revealState } = useReveal(760);
   const [seed, setSeed] = useState(0);
   const [round, setRound] = useState(0);
 
+  // كل مستوى: ٥ كلمات، والمستويات الأعلى بتحطّ عدّاد وقت
   const deck = useMemo(
-    () => sampleWords(words.filter((w) => w.en.length >= 4 && /^[a-z]+$/i.test(w.en)), 10),
+    () => sampleWords(words.filter((w) => w.en.length >= 4 && /^[a-z]+$/i.test(w.en)), ROUNDS_PER_LEVEL),
     [words, seed]
   );
   const current = deck[round % Math.max(1, deck.length)];
@@ -850,17 +1054,40 @@ function MissingLetterGame({ words, onBack, onGrade }: GameProps) {
     return shuffle([answerChar, ...distractors]);
   }, [answerChar]);
   const masked = current ? `${current.en.slice(0, hiddenIdx)}_${current.en.slice(hiddenIdx + 1)}` : '';
-  const done = deck.length > 0 && round >= deck.length;
+  const perLevel = questionTime(flow.level);
+  const levelDone = deck.length > 0 && round >= deck.length;
+
+  useEffect(() => {
+    setSeed((s) => s + 1);
+    setRound(0);
+  }, [flow.level]);
+
+  useEffect(() => {
+    if (levelDone) flow.completeLevel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [levelDone]);
 
   function choose(ch: string) {
-    if (!current) return;
+    if (!current || revealState) return;
     const ok = ch === answerChar;
     onGrade(String(current.id), ok, { kind: 'game', said: ch, right: current.en });
     session.register(ok);
     reveal(ch, ok, () => setRound((r) => r + 1));
   }
 
-  if (done) {
+  const timeLeft = useCountdown(
+    perLevel,
+    perLevel > 0 && Boolean(current) && !levelDone && !flow.levelUp && !flow.finished && !revealState,
+    () => {
+      if (!current) return;
+      onGrade(String(current.id), false, { kind: 'game', said: '', right: current.en });
+      session.register(false);
+      setRound((r) => r + 1);
+    },
+    `${flow.level}-${round}`
+  );
+
+  if (flow.finished) {
     return (
       <div className="flex flex-col gap-5">
         <GameTopBar title="الحرف الناقص" onBack={onBack} />
@@ -874,6 +1101,7 @@ function MissingLetterGame({ words, onBack, onGrade }: GameProps) {
             { label: 'أفضل كومبو', value: `${toArabicDigits(session.bestStreak)}x` },
           ]}
           onReplay={() => {
+            flow.replay();
             setSeed((s) => s + 1);
             setRound(0);
           }}
@@ -883,10 +1111,28 @@ function MissingLetterGame({ words, onBack, onGrade }: GameProps) {
     );
   }
 
+  if (deck.length === 0) {
+    return (
+      <div className="flex flex-col gap-5">
+        <GameTopBar title="الحرف الناقص" onBack={onBack} />
+        <div className="card-le p-6 text-center text-sm font-bold text-[var(--text-muted)]">
+          مفيش كلمات مناسبة للعبة دي لسه — كمّل دروسك وارجع تلعب.
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-5">
       <GameTopBar title="الحرف الناقص" right={`${toArabicDigits(round + 1)} / ${toArabicDigits(deck.length)}`} onBack={onBack} />
-      <GameHud session={session} progress={deck.length ? (round / deck.length) * 100 : 0} />
+      <GameHud
+        session={session}
+        progress={deck.length ? (round / deck.length) * 100 : 0}
+        level={flow.level}
+        maxLevel={flow.maxLevel}
+        timer={perLevel > 0 ? timeLeft : undefined}
+        timerTotal={perLevel}
+      />
       <div className="card-le p-6 text-center">
         <div className="text-sm font-bold text-[var(--text-muted)]">{current?.ar}</div>
         <div className="mt-4 font-latin text-4xl font-extrabold tracking-[0.2em] text-[var(--brand)]" dir="ltr">
@@ -897,6 +1143,7 @@ function MissingLetterGame({ words, onBack, onGrade }: GameProps) {
             <ChoiceButton
               key={ch}
               state={stateFor(ch)}
+              disabled={Boolean(revealState)}
               onClick={() => choose(ch)}
               className="py-4 font-latin text-xl"
             >
@@ -905,6 +1152,8 @@ function MissingLetterGame({ words, onBack, onGrade }: GameProps) {
           ))}
         </div>
       </div>
+
+      {flow.levelUp && <LevelUpOverlay level={flow.level + 1} maxLevel={flow.maxLevel} />}
     </div>
   );
 }
@@ -913,13 +1162,17 @@ function MissingLetterGame({ words, onBack, onGrade }: GameProps) {
 function ListenGame({ words, similarMode, onBack, onGrade }: GameProps & { similarMode?: boolean }) {
   const session = useSession();
   useGameMusic(similarMode ? 'ss' : 'listen');
+  const flow = useLevelFlow();
   const { reveal, stateFor, revealState } = useReveal(780);
   const [seed, setSeed] = useState(0);
   const [round, setRound] = useState(0);
   const [playing, setPlaying] = useState(false);
 
-  const deck = useMemo(() => sampleWords(words, 10), [words, seed]);
+  const deck = useMemo(() => sampleWords(words, ROUNDS_PER_LEVEL), [words, seed]);
   const current = deck[round % Math.max(1, deck.length)];
+  const perLevel = questionTime(flow.level);
+  const levelDone = deck.length > 0 && round >= deck.length;
+
   const options = useMemo(() => {
     if (!current) return [];
     const pool = similarMode
@@ -939,12 +1192,20 @@ function ListenGame({ words, similarMode, onBack, onGrade }: GameProps & { simil
   playRef.current = play;
 
   useEffect(() => {
-    if (revealState) return;
+    if (revealState || levelDone) return;
     const t = window.setTimeout(() => playRef.current(), 250);
     return () => window.clearTimeout(t);
-  }, [round, seed, revealState]);
+  }, [round, seed, revealState, levelDone]);
 
-  const done = deck.length > 0 && round >= deck.length;
+  useEffect(() => {
+    setSeed((s) => s + 1);
+    setRound(0);
+  }, [flow.level]);
+
+  useEffect(() => {
+    if (levelDone) flow.completeLevel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [levelDone]);
 
   function choose(opt: WordItem) {
     if (!current || revealState) return;
@@ -954,7 +1215,19 @@ function ListenGame({ words, similarMode, onBack, onGrade }: GameProps & { simil
     reveal(opt.id, ok, () => setRound((r) => r + 1));
   }
 
-  if (done) {
+  const timeLeft = useCountdown(
+    perLevel,
+    perLevel > 0 && Boolean(current) && !levelDone && !flow.levelUp && !flow.finished && !revealState,
+    () => {
+      if (!current) return;
+      onGrade(String(current.id), false, { kind: 'game', said: '', right: current.en });
+      session.register(false);
+      setRound((r) => r + 1);
+    },
+    `${similarMode ? 'ss' : 'listen'}-${flow.level}-${round}`
+  );
+
+  if (flow.finished) {
     return (
       <div className="flex flex-col gap-5">
         <GameTopBar title={similarMode ? 'الأصوات المتشابهة' : 'اسمع واختر'} onBack={onBack} />
@@ -968,6 +1241,7 @@ function ListenGame({ words, similarMode, onBack, onGrade }: GameProps & { simil
             { label: 'أفضل كومبو', value: `${toArabicDigits(session.bestStreak)}x` },
           ]}
           onReplay={() => {
+            flow.replay();
             setSeed((s) => s + 1);
             setRound(0);
           }}
@@ -984,7 +1258,14 @@ function ListenGame({ words, similarMode, onBack, onGrade }: GameProps & { simil
         right={`${toArabicDigits(round + 1)} / ${toArabicDigits(deck.length)}`}
         onBack={onBack}
       />
-      <GameHud session={session} progress={deck.length ? (round / deck.length) * 100 : 0} />
+      <GameHud
+        session={session}
+        progress={deck.length ? (round / deck.length) * 100 : 0}
+        level={flow.level}
+        maxLevel={flow.maxLevel}
+        timer={perLevel > 0 ? timeLeft : undefined}
+        timerTotal={perLevel}
+      />
       <div className="card-le p-6 text-center">
         <button
           type="button"
@@ -1005,6 +1286,8 @@ function ListenGame({ words, similarMode, onBack, onGrade }: GameProps & { simil
           ))}
         </div>
       </div>
+
+      {flow.levelUp && <LevelUpOverlay level={flow.level + 1} maxLevel={flow.maxLevel} />}
     </div>
   );
 }
@@ -1030,22 +1313,27 @@ function GrammarQuizGame({
   const session = useSession();
   useGameMusic('gq');
   const { reveal, stateFor, revealState } = useReveal(820);
-  const [items, setItems] = useState<GrammarQuizItem[]>([]);
+  const flow = useLevelFlow();
+  const [pool, setPool] = useState<GrammarQuizItem[]>([]);
   const [idx, setIdx] = useState(0);
   const [why, setWhy] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
+    const build = (base: GrammarQuizItem[]) => {
+      setPool(buildPool(base, CAMPAIGN_SIZE).map(shuffleQuizOptions));
+      setLoading(false);
+    };
     if (workMode === 'busuu') {
       // أسئلة من دروس بوسو المكتملة فقط (مع احتياطي لو مفيش محتوى مكتمل)
       const scoped = extractBusuuQuizItems(busuu, completedBusuuLessonIds);
-      const base = scoped.length >= 6 ? scoped : extractBusuuQuizItems(busuu);
-      setItems(shuffle(base).slice(0, 12));
+      build(scoped.length >= 6 ? scoped : extractBusuuQuizItems(busuu));
     } else if (workMode === 'book') {
       // أسئلة من الدروس المكتملة فقط (مع احتياطي لو مفيش محتوى مكتمل)
       const scoped = extractBookQuizItems(bookLessons, 'grammar', completedLessonIds);
       const base = scoped.length >= 6 ? scoped : extractBookQuizItems(bookLessons, 'grammar');
-      const allBook = base.length >= 6 ? base : extractBookQuizItems(bookLessons, undefined, completedLessonIds);
-      setItems(shuffle(allBook).slice(0, 12));
+      build(base.length >= 6 ? base : extractBookQuizItems(bookLessons, undefined, completedLessonIds));
     } else {
       void loadUnitContent().then((uc) => {
         const completed = Object.entries(uc).filter(([id]) => completedUnitIds.has(id));
@@ -1055,17 +1343,26 @@ function GrammarQuizGame({
           const g = u.grammar as { items?: GrammarQuizItem[] } | undefined;
           if (Array.isArray(g?.items)) collected.push(...g.items);
         }
-        setItems(shuffle(collected).slice(0, 12));
+        build(collected);
       });
     }
   }, [workMode, bookLessons, busuu, completedLessonIds, completedUnitIds, completedBusuuLessonIds]);
 
-  const cur = items[idx];
-  const done = items.length > 0 && idx >= items.length;
+  const perQ = levelTime(flow.level, 12);
+  const cur = pool[idx];
+  const levelIdx = idx - (flow.level - 1) * ROUNDS_PER_LEVEL;
+  const levelDone = pool.length > 0 && levelIdx >= ROUNDS_PER_LEVEL;
+
+  // خلّص أسئلة المستوى ← رقّي المستوى (أو اعرض النتيجة النهائية)
+  useEffect(() => {
+    if (!levelDone) return;
+    flow.completeLevel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [levelDone]);
 
   const timeLeft = useCountdown(
-    12,
-    Boolean(cur) && !revealState && !why,
+    perQ,
+    Boolean(cur) && !revealState && !why && !flow.levelUp,
     () => {
       if (!cur) return;
       onGrade(`gq-${idx}`, false, { kind: 'game', question: cur.q, right: cur.opts[cur.a] });
@@ -1076,7 +1373,7 @@ function GrammarQuizGame({
   );
 
   function choose(i: number) {
-    if (!cur || revealState || why) return;
+    if (!cur || revealState || why || flow.levelUp) return;
     const ok = i === cur.a;
     onGrade(`gq-${idx}`, ok, { kind: 'game', question: cur.q, said: cur.opts[i], right: cur.opts[cur.a] });
     session.register(ok);
@@ -1090,23 +1387,24 @@ function GrammarQuizGame({
     }
   }
 
-  if (done || (!cur && items.length === 0 && (workMode === 'book' || workMode === 'busuu'))) {
+  if (flow.finished || (!loading && pool.length === 0)) {
     return (
       <div className="flex flex-col gap-5">
         <GameTopBar title="القواعد بسرعة" onBack={onBack} />
         <ResultScreen
-          title={items.length === 0 ? 'مفيش أسئلة متاحة' : 'انتهت الجولة!'}
-          stars={items.length ? (session.accuracy >= 90 ? 3 : session.accuracy >= 65 ? 2 : 1) : undefined}
-          outcome={items.length && session.accuracy < 50 ? 'lose' : 'win'}
+          title={pool.length === 0 ? 'مفيش أسئلة متاحة' : 'انتهت الجولة!'}
+          stars={pool.length ? (session.accuracy >= 90 ? 3 : session.accuracy >= 65 ? 2 : 1) : undefined}
+          outcome={pool.length && session.accuracy < 50 ? 'lose' : 'win'}
           stats={[
             { label: 'نقاط', value: toArabicDigits(session.score) },
             { label: 'صح', value: `${toArabicDigits(session.correct)} / ${toArabicDigits(session.answered)}` },
             { label: 'دقة', value: `${toArabicDigits(session.accuracy)}%` },
           ]}
           onReplay={
-            items.length
+            pool.length
               ? () => {
-                  setItems((prev) => shuffle(prev));
+                  flow.replay();
+                  setPool((prev) => shuffle(prev));
                   setIdx(0);
                   setWhy(null);
                 }
@@ -1135,8 +1433,15 @@ function GrammarQuizGame({
 
   return (
     <div className="flex flex-col gap-5">
-      <GameTopBar title="القواعد بسرعة" right={`${toArabicDigits(idx + 1)} / ${toArabicDigits(items.length)}`} onBack={onBack} />
-      <GameHud session={session} progress={(idx / Math.max(1, items.length)) * 100} timer={timeLeft} timerTotal={12} />
+      <GameTopBar title="القواعد بسرعة" right={`${toArabicDigits(Math.min(levelIdx + 1, ROUNDS_PER_LEVEL))} / ${toArabicDigits(ROUNDS_PER_LEVEL)}`} onBack={onBack} />
+      <GameHud
+        session={session}
+        progress={(Math.min(levelIdx, ROUNDS_PER_LEVEL) / ROUNDS_PER_LEVEL) * 100}
+        timer={timeLeft}
+        timerTotal={perQ}
+        level={flow.level}
+        maxLevel={flow.maxLevel}
+      />
       <div className="card-le p-6">
         <h3 className="text-center font-latin text-xl font-extrabold text-[var(--text)]" dir="ltr">
           {cur.q}
@@ -1170,6 +1475,7 @@ function GrammarQuizGame({
           </div>
         )}
       </div>
+      {flow.levelUp && <LevelUpOverlay level={flow.level + 1} maxLevel={flow.maxLevel} />}
     </div>
   );
 }
@@ -1198,6 +1504,7 @@ function OrderSentenceGame({
 }) {
   const session = useSession();
   useGameMusic('ord');
+  const flow = useLevelFlow();
   const [sents, setSents] = useState<UnitSentence[]>([]);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
@@ -1213,30 +1520,52 @@ function OrderSentenceGame({
       let scoped = extractBusuuSentenceGroups(busuu, completedBusuuLessonIds);
       if (!scoped.some((g) => g.sentences.some(okLen))) scoped = extractBusuuSentenceGroups(busuu);
       const all = scoped.flatMap((g) => g.sentences).filter(okLen);
-      setSents(shuffle(all).slice(0, 10));
+      setSents(buildPool(all, CAMPAIGN_SIZE));
     } else if (workMode === 'book') {
       // جمل من الدروس المكتملة فقط (مع احتياطي لو مفيش محتوى مكتمل)
       let scoped = extractBookSentenceGroups(bookLessons, titles, completedLessonIds);
       if (!scoped.some((g) => g.sentences.some(okLen))) scoped = extractBookSentenceGroups(bookLessons, titles);
       const all = scoped.flatMap((g) => g.sentences).filter(okLen);
-      setSents(shuffle(all).slice(0, 10));
+      setSents(buildPool(all, CAMPAIGN_SIZE));
     } else {
       void loadUnitSentences().then((groups) => {
         const scoped = groups.filter((g) => completedUnitNums.has(g.unit));
         const source = scoped.some((g) => g.sentences.some(okLen)) ? scoped : groups;
         const all = formatPlatformSentenceGroups(source, units).flatMap((g) => g.sentences).filter(okLen);
-        setSents(shuffle(all).slice(0, 10));
+        setSents(buildPool(all, CAMPAIGN_SIZE));
       });
     }
   }, [workMode, bookLessons, busuu, titles, units, completedLessonIds, completedUnitNums, completedBusuuLessonIds]);
 
+  const perQ = levelTime(flow.level, 0);
   const cur = sents[idx];
   const targetTokens = useMemo(() => (cur ? cur.en.replace(/[.,!?]/g, '').split(/\s+/) : []), [cur]);
   const shuffledTokens = useMemo(() => shuffle(targetTokens), [targetTokens]);
-  const done = sents.length > 0 && idx >= sents.length;
+  const levelIdx = idx - (flow.level - 1) * ROUNDS_PER_LEVEL;
+  const levelDone = sents.length > 0 && levelIdx >= ROUNDS_PER_LEVEL;
+
+  // خلّص جمل المستوى ← رقّي المستوى (أو اعرض النتيجة النهائية)
+  useEffect(() => {
+    if (!levelDone) return;
+    flow.completeLevel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [levelDone]);
+
+  const timeLeft = useCountdown(
+    perQ,
+    perQ > 0 && Boolean(cur) && !feedback && !flow.levelUp,
+    () => {
+      if (!cur) return;
+      onGrade(cur.id, false, { kind: 'game', question: cur.ar, right: targetTokens.join(' ') });
+      session.register(false);
+      setPicked([]);
+      setIdx((i) => i + 1);
+    },
+    `${workMode}-${idx}`
+  );
 
   function check() {
-    if (!cur || feedback || picked.length !== targetTokens.length) return;
+    if (!cur || feedback || flow.levelUp || picked.length !== targetTokens.length) return;
     const ok = picked.join(' ').toLowerCase() === targetTokens.join(' ').toLowerCase();
     onGrade(cur.id, ok, { kind: 'game', question: cur.ar, said: picked.join(' '), right: targetTokens.join(' ') });
     session.register(ok);
@@ -1249,7 +1578,7 @@ function OrderSentenceGame({
     }, ok ? 850 : 700);
   }
 
-  if (done) {
+  if (flow.finished) {
     return (
       <div className="flex flex-col gap-5">
         <GameTopBar title="رتّب الجملة" onBack={onBack} />
@@ -1262,6 +1591,13 @@ function OrderSentenceGame({
             { label: 'دقة', value: `${toArabicDigits(session.accuracy)}%` },
             { label: 'أفضل كومبو', value: `${toArabicDigits(session.bestStreak)}x` },
           ]}
+          onReplay={() => {
+            flow.replay();
+            setSents((prev) => shuffle(prev));
+            setIdx(0);
+            setPicked([]);
+            setFeedback(null);
+          }}
           onBack={onBack}
         />
       </div>
@@ -1282,8 +1618,15 @@ function OrderSentenceGame({
 
   return (
     <div className="flex flex-col gap-5">
-      <GameTopBar title="رتّب الجملة" right={`${toArabicDigits(idx + 1)} / ${toArabicDigits(sents.length)}`} onBack={onBack} />
-      <GameHud session={session} progress={(idx / Math.max(1, sents.length)) * 100} />
+      <GameTopBar title="رتّب الجملة" right={`${toArabicDigits(Math.min(levelIdx + 1, ROUNDS_PER_LEVEL))} / ${toArabicDigits(ROUNDS_PER_LEVEL)}`} onBack={onBack} />
+      <GameHud
+        session={session}
+        progress={(Math.min(levelIdx, ROUNDS_PER_LEVEL) / ROUNDS_PER_LEVEL) * 100}
+        timer={timeLeft}
+        timerTotal={perQ}
+        level={flow.level}
+        maxLevel={flow.maxLevel}
+      />
       <div className="card-le p-5">
         <p className="text-center text-sm font-bold text-[var(--text-muted)]">{cur.ar}</p>
         <div
@@ -1331,6 +1674,7 @@ function OrderSentenceGame({
           تحقّق من الترتيب
         </button>
       </div>
+      {flow.levelUp && <LevelUpOverlay level={flow.level + 1} maxLevel={flow.maxLevel} />}
     </div>
   );
 }
@@ -1361,6 +1705,7 @@ function SentenceGapGame({
   const session = useSession();
   useGameMusic('sg');
   const { reveal, stateFor, revealState } = useReveal(780);
+  const flow = useLevelFlow();
   const [sents, setSents] = useState<UnitSentence[]>([]);
   const [idx, setIdx] = useState(0);
 
@@ -1371,23 +1716,24 @@ function SentenceGapGame({
       let scoped = extractBusuuSentenceGroups(busuu, completedBusuuLessonIds);
       if (!scoped.some((g) => g.sentences.some(okLen))) scoped = extractBusuuSentenceGroups(busuu);
       const all = scoped.flatMap((g) => g.sentences).filter(okLen);
-      setSents(shuffle(all).slice(0, 10));
+      setSents(buildPool(all, CAMPAIGN_SIZE));
     } else if (workMode === 'book') {
       // جمل من الدروس المكتملة فقط (مع احتياطي لو مفيش محتوى مكتمل)
       let scoped = extractBookSentenceGroups(bookLessons, titles, completedLessonIds);
       if (!scoped.some((g) => g.sentences.some(okLen))) scoped = extractBookSentenceGroups(bookLessons, titles);
       const all = scoped.flatMap((g) => g.sentences).filter(okLen);
-      setSents(shuffle(all).slice(0, 10));
+      setSents(buildPool(all, CAMPAIGN_SIZE));
     } else {
       void loadUnitSentences().then((groups) => {
         const scoped = groups.filter((g) => completedUnitNums.has(g.unit));
         const source = scoped.some((g) => g.sentences.some(okLen)) ? scoped : groups;
         const all = formatPlatformSentenceGroups(source, units).flatMap((g) => g.sentences).filter(okLen);
-        setSents(shuffle(all).slice(0, 10));
+        setSents(buildPool(all, CAMPAIGN_SIZE));
       });
     }
   }, [workMode, bookLessons, busuu, titles, units, completedLessonIds, completedUnitNums, completedBusuuLessonIds]);
 
+  const perQ = levelTime(flow.level, 15);
   const cur = sents[idx];
   const tokens = cur ? cur.en.replace(/[.,!?]/g, '').split(/\s+/) : [];
   const gapPos = Math.min(Math.max(1, tokens.length - 2), 2);
@@ -1396,15 +1742,31 @@ function SentenceGapGame({
 
   const options = useMemo(() => {
     if (!answer) return [];
-    const distractors = sampleWords(words, 3).map((w) => w.en.split(' ')[0]);
+    const seen = new Set([answer.toLowerCase()]);
+    const distractors: string[] = [];
+    for (const w of sampleWords(words, 12)) {
+      const first = w.en.split(' ')[0];
+      if (!first || seen.has(first.toLowerCase())) continue;
+      seen.add(first.toLowerCase());
+      distractors.push(first);
+      if (distractors.length === 3) break;
+    }
     return shuffle([answer, ...distractors]);
   }, [answer, words]);
 
-  const done = sents.length > 0 && idx >= sents.length;
+  const levelIdx = idx - (flow.level - 1) * ROUNDS_PER_LEVEL;
+  const levelDone = sents.length > 0 && levelIdx >= ROUNDS_PER_LEVEL;
+
+  // خلّص جمل المستوى ← رقّي المستوى (أو اعرض النتيجة النهائية)
+  useEffect(() => {
+    if (!levelDone) return;
+    flow.completeLevel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [levelDone]);
 
   const timeLeft = useCountdown(
-    15,
-    Boolean(cur) && !revealState,
+    perQ,
+    Boolean(cur) && !revealState && !flow.levelUp,
     () => {
       if (!cur) return;
       onGrade(cur.id, false, { kind: 'game', question: displaySent, right: answer });
@@ -1415,14 +1777,14 @@ function SentenceGapGame({
   );
 
   function choose(opt: string, i: number) {
-    if (!cur || revealState) return;
+    if (!cur || revealState || flow.levelUp) return;
     const ok = opt.toLowerCase() === answer.toLowerCase();
     onGrade(cur.id, ok, { kind: 'game', question: displaySent, said: opt, right: answer });
     session.register(ok);
     reveal(i, ok, () => setIdx((n) => n + 1));
   }
 
-  if (done) {
+  if (flow.finished) {
     return (
       <div className="flex flex-col gap-5">
         <GameTopBar title="الجملة الناقصة" onBack={onBack} />
@@ -1435,6 +1797,11 @@ function SentenceGapGame({
             { label: 'دقة', value: `${toArabicDigits(session.accuracy)}%` },
             { label: 'أفضل كومبو', value: `${toArabicDigits(session.bestStreak)}x` },
           ]}
+          onReplay={() => {
+            flow.replay();
+            setSents((prev) => shuffle(prev));
+            setIdx(0);
+          }}
           onBack={onBack}
         />
       </div>
@@ -1458,8 +1825,15 @@ function SentenceGapGame({
 
   return (
     <div className="flex flex-col gap-5">
-      <GameTopBar title="الجملة الناقصة" right={`${toArabicDigits(idx + 1)} / ${toArabicDigits(sents.length)}`} onBack={onBack} />
-      <GameHud session={session} progress={(idx / Math.max(1, sents.length)) * 100} timer={timeLeft} timerTotal={15} />
+      <GameTopBar title="الجملة الناقصة" right={`${toArabicDigits(Math.min(levelIdx + 1, ROUNDS_PER_LEVEL))} / ${toArabicDigits(ROUNDS_PER_LEVEL)}`} onBack={onBack} />
+      <GameHud
+        session={session}
+        progress={(Math.min(levelIdx, ROUNDS_PER_LEVEL) / ROUNDS_PER_LEVEL) * 100}
+        timer={timeLeft}
+        timerTotal={perQ}
+        level={flow.level}
+        maxLevel={flow.maxLevel}
+      />
       <div className="card-le p-6 text-center">
         <p className="text-xs font-bold text-[var(--text-muted)]">{cur.ar}</p>
         <div className="mt-4 font-latin text-xl font-extrabold text-[var(--brand)]" dir="ltr">
@@ -1473,6 +1847,7 @@ function SentenceGapGame({
           ))}
         </div>
       </div>
+      {flow.levelUp && <LevelUpOverlay level={flow.level + 1} maxLevel={flow.maxLevel} />}
     </div>
   );
 }

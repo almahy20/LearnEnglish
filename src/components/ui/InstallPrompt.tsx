@@ -13,7 +13,7 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-function isStandalone(): boolean {
+export function isStandalone(): boolean {
   if (typeof window === 'undefined') return true;
   const iosStandalone = (window.navigator as { standalone?: boolean }).standalone === true;
   return window.matchMedia('(display-mode: standalone)').matches || iosStandalone;

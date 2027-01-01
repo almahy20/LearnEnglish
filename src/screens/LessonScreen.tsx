@@ -27,7 +27,7 @@ import {
 } from '@/lib/dataLoader';
 import { findZeroImg, type RawBookExerciseItem, type RawBookLesson } from '@/lib/contentFilter';
 import { shuffle, softMatchAnswer, toArabicDigits } from '@/lib/srs';
-import { speakEnglish } from '@/lib/audio';
+import { speakEnglish, speakOrPlay } from '@/lib/audio';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { MicButton } from '@/components/ui/MicButton';
 import type { BookVideo, BusuuLesson, ReadingQuestion, TalkLibTopic, ZeroImgData } from '@/types';
@@ -132,6 +132,7 @@ function BookEpisodeView({
 
   const words = useMemo(() => lesson?.words || [], [lesson]);
   const sentences = useMemo(() => lesson?.sentences || [], [lesson]);
+
   const storyText = useMemo(() => {
     if (!lesson?.story) return '';
     return typeof lesson.story === 'string' ? lesson.story : lesson.story.en || lesson.story.text || '';
@@ -164,6 +165,11 @@ function BookEpisodeView({
   const visibleTabs = tabs.filter((t) => t.show);
 
   const curEx = exercises[exIdx];
+  // خلط الاختيارات عند العرض — لأن البيانات مصدرها بيحط الإجابة الصح في أول اختيار غالبًا
+  const exOptions = useMemo(() => {
+    const opts = curEx?.item?.options;
+    return Array.isArray(opts) ? shuffle(opts) : [];
+  }, [curEx]);
 
   function advanceEx(wasRight: boolean) {
     const nextScore = score + (wasRight ? 1 : 0);
@@ -341,9 +347,9 @@ function BookEpisodeView({
           </div>
           <p className="text-base font-extrabold text-[var(--text)]" dir="auto">{curEx.item.q}</p>
 
-          {Array.isArray(curEx.item.options) && curEx.item.options.length > 0 ? (
+          {exOptions.length > 0 ? (
             <div className="stagger mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {curEx.item.options.map((opt, oi) => {
+              {exOptions.map((opt, oi) => {
                 const expected =
                   typeof curEx.item.answer === 'number'
                     ? curEx.item.options?.[curEx.item.answer]
@@ -581,7 +587,7 @@ function PlatformUnitView({
                     <p className="text-sm font-extrabold text-[var(--text)]">{it.q}</p>
                     <button
                       type="button"
-                      onClick={() => speakEnglish(it.say)}
+                      onClick={() => speakOrPlay(it.say)}
                       className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[var(--brand-soft)] px-3 py-1.5 text-xs font-extrabold text-[var(--brand)]"
                     >
                       <Volume2 className="h-4 w-4" />
@@ -699,7 +705,7 @@ function PlatformUnitView({
                     <span className="text-xs font-bold text-[var(--text-muted)]">اسمع واختار الكلمة الصح</span>
                     <button
                       type="button"
-                      onClick={() => speakEnglish(it.say)}
+                      onClick={() => speakOrPlay(it.say)}
                       className="inline-flex items-center gap-1 rounded-xl bg-[var(--brand-soft)] px-3 py-1.5 text-xs font-extrabold text-[var(--brand)]"
                     >
                       <Volume2 className="h-4 w-4" />
@@ -985,6 +991,8 @@ function BusuuLessonView({
   const orderTokens = useMemo(() => (card && card.t === 'order' ? shuffle(card.tokens) : []), [card]);
   const matchLeftCol = useMemo(() => (card && card.t === 'match' ? shuffle(card.pairs.map((p) => p[0])) : []), [card]);
   const matchRightCol = useMemo(() => (card && card.t === 'match' ? shuffle(card.pairs.map((p) => p[1])) : []), [card]);
+  // خلط اختيارات سؤال الاختيار من متعدد عند العرض (المصدر بيحط الإجابة الصح في أول اختيار غالبًا)
+  const mcqOptions = useMemo(() => (card && card.t === 'mcq' ? shuffle(card.options) : []), [card]);
 
   function resetCard() {
     setTyped('');
@@ -1151,20 +1159,8 @@ function BusuuLessonView({
         <div className="card-le p-5">
           <p className="text-center font-latin text-lg font-extrabold text-[var(--text)]" dir="ltr">{card.q}</p>
           {card.qAr && <p className="mt-1 text-center text-xs font-semibold text-[var(--text-muted)]">{card.qAr}</p>}
-          {card.say && (
-            <div className="mt-3 flex justify-center">
-              <button
-                type="button"
-                onClick={() => speakEnglish(card.say!)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-soft)] px-4 py-1.5 text-xs font-extrabold text-[var(--brand)]"
-              >
-                <Volume2 className="h-4 w-4" />
-                <span>اسمع الصوت</span>
-              </button>
-            </div>
-          )}
           <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2" dir="ltr">
-            {card.options.map((opt) => (
+            {mcqOptions.map((opt) => (
               <button
                 key={opt}
                 type="button"
@@ -1193,7 +1189,7 @@ function BusuuLessonView({
             <div className="mt-3 flex justify-center">
               <button
                 type="button"
-                onClick={() => speakEnglish(card.say!)}
+                onClick={() => speakOrPlay(card.say!)}
                 className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-soft)] px-4 py-1.5 text-xs font-extrabold text-[var(--brand)]"
               >
                 <Volume2 className="h-4 w-4" />

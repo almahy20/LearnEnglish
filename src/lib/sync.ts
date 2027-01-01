@@ -1,4 +1,4 @@
-import type { AppProgressState, WordProgress } from '@/types';
+import type { AppProgressState, MistakeEntry, WordProgress } from '@/types';
 import { computeWordCloudState } from './srs';
 import { supabase } from './supabase';
 
@@ -173,22 +173,27 @@ export async function pushProgressToCloud(
       await supabase.from('lesson_progress').upsert(payload, { onConflict: 'user_id,lesson_id' });
     }
 
-    const mistakeRows = Object.values(state.mistakes).map((m) => ({
-      user_id: userId,
-      item_id: m.id.slice(0, 120),
-      wrong: m.said ? m.said.slice(0, 300) : null,
-      mistake_count: Math.min(9999, Math.max(1, Math.floor(m.count || 1))),
-      rule: JSON.stringify({
-        q: m.q.slice(0, 100),
-        a: m.said.slice(0, 100),
-        e: m.right.slice(0, 100),
-        r: (m.reason || '').slice(0, 80),
-        k: (m.kind || '').slice(0, 12),
-      }),
-      last_seen: new Date(m.t || Date.now()).toISOString(),
-    }));
+    // نرفع بس الأخطاء اللي اتغيّرت محلياً (dirty !== false) بدل ما نرفع الكل كل مرة.
+    // (ملاحظة: القديمة بدون علم dirty تُرفع مرة واحدة ثم تُعلَّم نظيفة.)
+    const mistakeRows = Object.values(state.mistakes)
+      .filter((m) => m.dirty !== false)
+      .map((m) => ({
+        user_id: userId,
+        item_id: m.id.slice(0, 120),
+        wrong: m.said ? m.said.slice(0, 300) : null,
+        mistake_count: Math.min(9999, Math.max(1, Math.floor(m.count || 1))),
+        rule: JSON.stringify({
+          q: (m.q || '').slice(0, 100),
+          a: (m.said || '').slice(0, 100),
+          e: (m.right || '').slice(0, 100),
+          r: (m.reason || '').slice(0, 80),
+          k: (m.kind || '').slice(0, 12),
+        }),
+        last_seen: new Date(m.t || Date.now()).toISOString(),
+      }));
     if (mistakeRows.length > 0) {
-      await supabase.from('user_book').upsert(mistakeRows, { onConflict: 'user_id,item_id' });
+      const { error } = await supabase.from('user_book').upsert(mistakeRows, { onConflict: 'user_id,item_id' });
+      if (error) return { ok: false, pushed: 0, state, error: error.message };
     }
 
     // ارفع المحذوفات من دفتر الأخطاء عشان ما ترجعش تاني من السحابة
@@ -208,7 +213,6 @@ export async function pushProgressToCloud(
     await supabase.from('user_stats').upsert(
       {
         user_id: userId,
-        xp: 0,
         streak: state.streak,
         last_day: state.lastDay,
         days: state.days,
@@ -221,10 +225,15 @@ export async function pushProgressToCloud(
       cleanedWords[id] = { ...cleanedWords[id], dirty: false };
     }
 
+    const cleanedMistakes: Record<string, MistakeEntry> = { ...state.mistakes };
+    for (const m of Object.values(cleanedMistakes)) {
+      if (m.dirty !== false) cleanedMistakes[m.id] = { ...m, dirty: false };
+    }
+
     return {
       ok: true,
       pushed: dirtyWords.length,
-      state: { ...state, words: cleanedWords, bookDeleted: {}, lastSyncAt: Date.now() },
+      state: { ...state, words: cleanedWords, mistakes: cleanedMistakes, bookDeleted: {}, lastSyncAt: Date.now() },
     };
   } catch (e) {
     return {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   CalendarClock,
@@ -32,7 +32,7 @@ import {
 } from '@/lib/cumulativeQuiz';
 import { supabase } from '@/lib/supabase';
 import { getCached, setCached } from '@/lib/storage';
-import { playTone, speakEnglish } from '@/lib/audio';
+import { playTone, speakOrPlay } from '@/lib/audio';
 import { toArabicDigits } from '@/lib/srs';
 import {
   beginRoomSession,
@@ -64,6 +64,27 @@ const BOOK_COURSE_FILTERS = [
 
 const TURN_SECONDS = 15;
 
+// كاش صلاحية إنشاء الغرف — يُقرأ متزامنًا من localStorage عشان الزر يظهر فورًا بدون انتظار
+const CREATOR_CACHE_PREFIX = 'le.rooms.creator.v1:';
+
+function readCachedCreator(userId?: string | null): boolean | null {
+  if (!userId) return null;
+  try {
+    const raw = localStorage.getItem(CREATOR_CACHE_PREFIX + userId);
+    return raw === null ? null : raw === '1';
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedCreator(userId: string, value: boolean): void {
+  try {
+    localStorage.setItem(CREATOR_CACHE_PREFIX + userId, value ? '1' : '0');
+  } catch {
+    // تجاهل أخطاء التخزين
+  }
+}
+
 type RoomSnapshot = Awaited<ReturnType<typeof fetchRoomSnapshot>>;
 
 function RoomCardSkeleton() {
@@ -90,7 +111,7 @@ function motivationForRank(rank: number, total: number): { emoji: string; title:
 export function RoomsScreen() {
   const { user, state, words: platformWords, units, showFeedback, setImmersive } = useApp();
   const [rooms, setRooms] = useState<Room[]>([]);
-  const [canCreate, setCanCreate] = useState(false);
+  const [canCreate, setCanCreate] = useState<boolean | null>(() => readCachedCreator(user?.id));
   const [migrationMissing, setMigrationMissing] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -148,7 +169,11 @@ export function RoomsScreen() {
 
   const channelRef = useRef<RealtimeChannel | null>(null);
   const typingTimerRef = useRef<number | null>(null);
-  const chatBottomRef = useRef<HTMLDivElement | null>(null);
+  // اسكرول الدردشة + تتبّع وضع المستخدم (في آخر المحادثة ولا لأ)
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
+  const atBottomRef = useRef(true);
+  const lastMsgIdRef = useRef<string | null>(null);
+  const pinnedRoomRef = useRef<{ roomId: string; pinned: boolean }>({ roomId: '', pinned: false });
   const prevActiveQuizRef = useRef<RoomQuiz | null>(null);
 
   const isRoomOwner = Boolean(activeRoom && user?.id && activeRoom.created_by === user.id);
@@ -163,6 +188,9 @@ export function RoomsScreen() {
     if (!user?.id) return;
     let mounted = true;
     const cacheKey = `le.rooms.v1:${user.id}`;
+    // صلاحية إنشاء الغرف: اعرضها فورًا من الكاش المحلي بدون انتظار الشبكة
+    const cachedCreator = readCachedCreator(user.id);
+    if (cachedCreator !== null) setCanCreate(cachedCreator);
     // اعرض النسخة المحفوظة فوراً (بدون رمشة)
     getCached<Room[]>(cacheKey).then((cached) => {
       if (mounted && cached && cached.length > 0) {
@@ -175,7 +203,11 @@ export function RoomsScreen() {
         if (!mounted) return;
         setRooms(res.rooms);
         setMigrationMissing(Boolean(res.migrationMissing));
-        setCanCreate(creator);
+        // لا نحدّث الصلاحية إلا لو الفحص نجح فعلًا (null = فشل شبكة)
+        if (creator !== null) {
+          setCanCreate(creator);
+          writeCachedCreator(user.id, creator);
+        }
         if (!res.migrationMissing) void setCached(cacheKey, res.rooms);
       })
       .finally(() => {
@@ -296,9 +328,65 @@ export function RoomsScreen() {
     };
   }, [activeRoom?.id, user?.id, state.displayName, state.soundEnabled]);
 
-  useEffect(() => {
-    chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length, roomTab]);
+  // نثبّت الدردشة عند آخر رسالة (أسفل) بدون أي حركة
+  const pinChatToBottom = (smooth = false) => {
+    const el = chatScrollRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+  };
+
+  // الدردشة بتفتح دايمًا عند آخر رسالة:
+  // • أول فتح للغرفة / الرجوع لتبويب الدردشة → تثبيت فوري عند الأسفل قبل الرسم (مفيش حركة اسكرول).
+  // • رسالة جديدة فعلية فقط → نزول ناعم ولو المستخدم واقف في آخر المحادثة.
+  useLayoutEffect(() => {
+    if (!activeRoom) {
+      pinnedRoomRef.current = { roomId: '', pinned: false };
+      lastMsgIdRef.current = null;
+      return;
+    }
+    if (roomTab !== 'chat') {
+      // خارج الدردشة: خلي التثبيت يحصل تاني لما نرجعلها
+      pinnedRoomRef.current.pinned = false;
+      return;
+    }
+    if (messages.length === 0) return;
+
+    const roomId = activeRoom.id;
+    const last = messages[messages.length - 1];
+    // الرسائل المعروضة لازم تكون لنفس الغرفة (تفادي بقايا غرفة سابقة)
+    if (last.room_id !== roomId) return;
+
+    const prevLastId = lastMsgIdRef.current;
+    lastMsgIdRef.current = last.id;
+    if (pinnedRoomRef.current.roomId !== roomId) {
+      pinnedRoomRef.current = { roomId, pinned: false };
+    }
+
+    if (!pinnedRoomRef.current.pinned) {
+      pinnedRoomRef.current.pinned = true;
+      atBottomRef.current = true;
+      pinChatToBottom();
+      // نعيد التثبيت بعد إطار واحد عشان تغيّر ارتفاع المحتوى (خطوط/صور) ما يسيب الشات في النص
+      requestAnimationFrame(() => {
+        if (atBottomRef.current) pinChatToBottom();
+      });
+      return;
+    }
+
+    // نعتبره "رسالة جديدة" فقط لو اتضافت لآخر القائمة (مش استبدال كامل للّقطة)
+    const isAppend =
+      prevLastId !== null && messages.length > 1 && messages[messages.length - 2]?.id === prevLastId;
+    if (isAppend && atBottomRef.current) {
+      pinChatToBottom(true);
+      atBottomRef.current = true;
+    }
+  }, [messages, roomTab, activeRoom]);
+
+  const handleChatScroll = () => {
+    const el = chatScrollRef.current;
+    if (!el) return;
+    atBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+  };
 
   // 15-second live turn timer
   useEffect(() => {
@@ -972,7 +1060,7 @@ export function RoomsScreen() {
         )}
 
         {/* منطقة المحتوى — اسكرول داخلي مستقل (زي واتساب: الهيدر والتبويبات ثابتين، والمحتوى هو اللي بيتحرّك) */}
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-3">
+        <div ref={chatScrollRef} onScroll={handleChatScroll} className="min-h-0 flex-1 overflow-y-auto px-4 pb-3">
         {missedBanner}
 
         {/* Active Catch-Up Runner */}
@@ -991,7 +1079,7 @@ export function RoomsScreen() {
               <div className="mt-2 flex justify-center">
                 <button
                   type="button"
-                  onClick={() => speakEnglish(catchupSession.questions[catchupIdx].say!)}
+                  onClick={() => speakOrPlay(catchupSession.questions[catchupIdx].say!)}
                   className="inline-flex items-center gap-1 rounded-full bg-[var(--brand-soft)] px-3 py-1 text-xs font-bold text-[var(--brand)]"
                 >
                   <Volume2 className="h-4 w-4" />
@@ -1030,37 +1118,49 @@ export function RoomsScreen() {
                   );
                 }
                 const mine = m.user_id === user?.id;
-                const isLeader = !mine && sortedMembers[0]?.user_id === m.user_id && sortedMembers[0]?.competition_points > 0;
+                // المتصدّر ياخد التوهّج الذهبي على حسابه هو كمان (مش على رسايل الآخرين بس)
+                const isLeader = sortedMembers[0]?.user_id === m.user_id && sortedMembers[0]?.competition_points > 0;
+                const corner = mine ? 'rounded-bl-sm' : 'rounded-br-sm';
+                const tone = isLeader
+                  ? `chat-champion chat-champion-banner ${corner}`
+                  : mine
+                    ? `bg-[var(--brand)] text-white ${corner}`
+                    : `bg-[var(--surface-2)] text-[var(--text)] ${corner}`;
                 return (
                   <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-                    <div
-                      className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm shadow-xs ${
-                        mine
-                          ? 'rounded-bl-sm bg-[var(--brand)] text-white'
-                          : isLeader
-                            ? 'rounded-br-sm border border-amber-400/60 bg-gradient-to-br from-amber-50 to-yellow-100 text-[var(--text)] shadow-[0_0_12px_rgba(245,158,11,0.35)] dark:from-amber-900/40 dark:to-yellow-900/30'
-                            : 'rounded-br-sm bg-[var(--surface-2)] text-[var(--text)]'
-                      }`}
-                    >
-                      {!mine && (
-                        <div className="mb-0.5 flex items-center gap-1 text-[10px] font-extrabold">
-                          {isLeader && <span className="text-amber-500">👑</span>}
-                          <span className={isLeader ? 'text-amber-600 dark:text-amber-400' : 'text-[var(--brand)]'}>{m.sender_name}</span>
-                        </div>
+                    <div className={`relative overflow-hidden rounded-2xl px-3.5 py-2.5 text-sm shadow-xs ${tone}`}>
+                      {isLeader && (
+                        <span className="chat-champion-shine pointer-events-none absolute inset-0" aria-hidden="true" />
                       )}
-                      <div className="whitespace-pre-wrap font-semibold leading-relaxed">{m.body}</div>
-                      <div
-                        className={`mt-1 text-left text-[10px] font-semibold ${mine ? 'text-white/75' : 'text-[var(--text-subtle)]'}`}
-                        dir="ltr"
-                      >
-                        {new Date(m.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                      <div className="relative">
+                        {(isLeader || !mine) && (
+                          <div className="mb-1 flex items-center gap-1 text-[10px] font-extrabold">
+                            {isLeader && (
+                              <>
+                                <span>👑</span>
+                                <span className="rounded-full bg-amber-900/20 px-1.5 py-px text-amber-900">المتصدّر</span>
+                              </>
+                            )}
+                            <span className={isLeader ? 'text-amber-900' : 'text-[var(--brand)]'}>
+                              {mine ? 'أنت' : m.sender_name}
+                            </span>
+                          </div>
+                        )}
+                        <div className="whitespace-pre-wrap font-semibold leading-relaxed">{m.body}</div>
+                        <div
+                          className={`mt-1 text-left text-[10px] font-semibold ${
+                            isLeader ? 'text-amber-900/70' : mine ? 'text-white/75' : 'text-[var(--text-subtle)]'
+                          }`}
+                          dir="ltr"
+                        >
+                          {new Date(m.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                        </div>
                       </div>
                     </div>
                   </div>
                 );
               })}
               {typingUser && <div className="text-[11px] font-bold text-[var(--brand)]">{typingUser} يكتب الآن...</div>}
-              <div ref={chatBottomRef} />
             </div>
           </div>
         )}
@@ -1153,7 +1253,7 @@ export function RoomsScreen() {
                   <div className="flex justify-center">
                     <button
                       type="button"
-                      onClick={() => speakEnglish(curQ.say!)}
+                      onClick={() => speakOrPlay(curQ.say!)}
                       className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-soft)] px-4 py-1.5 text-xs font-extrabold text-[var(--brand)]"
                     >
                       <Volume2 className="h-4 w-4" />
@@ -1489,7 +1589,9 @@ export function RoomsScreen() {
       </section>
 
       <section className="card-le p-5">
-        {canCreate ? (
+        {canCreate === null ? (
+          <div className="h-12 w-full animate-pulse rounded-xl bg-[var(--surface-2)]" />
+        ) : canCreate ? (
           <button
             type="button"
             onClick={() => setShowCreateForm(true)}

@@ -72,7 +72,11 @@ export function ProgressScreen() {
       </section>
 
       {mistakesCount > 0 && (
-        <section className="card-le card-hover flex cursor-pointer items-center justify-between gap-3 p-4" onClick={() => navigate('mistakes')}>
+        <button
+          type="button"
+          onClick={() => navigate('mistakes')}
+          className="card-le card-hover flex w-full items-center justify-between gap-3 p-4 text-right"
+        >
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--amber)]/15 text-[var(--amber)]">
               <NotebookPen className="h-5 w-5" />
@@ -85,7 +89,7 @@ export function ProgressScreen() {
             </div>
           </div>
           <ArrowLeft className="h-5 w-5 shrink-0 text-[var(--brand)]" />
-        </section>
+        </button>
       )}
     </div>
   );

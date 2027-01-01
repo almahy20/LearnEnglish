@@ -12,6 +12,121 @@ export function useGameMusic(track: TrackKey): void {
   }, [track]);
 }
 
+/* ── نظام المستويات (Campaign) — كل لعبة تمرّ بعدّة مستويات تتزايد صعوبتها ───── */
+export const MAX_LEVEL = 5;
+
+export interface Campaign {
+  level: number;
+  maxLevel: number;
+  isLast: boolean;
+  /** ينتقل للمستوى التالي (لا يتجاوز الحد الأقصى) */
+  advance: () => void;
+  reset: () => void;
+}
+
+export function useCampaign(maxLevel = MAX_LEVEL): Campaign {
+  const [level, setLevel] = useState(1);
+  const advance = useCallback(() => setLevel((l) => Math.min(maxLevel, l + 1)), [maxLevel]);
+  const reset = useCallback(() => setLevel(1), []);
+  return { level, maxLevel, isLast: level >= maxLevel, advance, reset };
+}
+
+/** عدد الجولات في كل مستوى قبل الانتقال للمستوى الأصعب */
+export const ROUNDS_PER_LEVEL = 5;
+
+/** الوقت المسموح لكل سؤال حسب المستوى (٠ = بدون عدّاد) — يقل كل ما المستوى يعلى */
+export function questionTime(level: number): number {
+  return level <= 1 ? 0 : Math.max(6, 15 - level * 2);
+}
+
+/* ── تدفّق المستويات: إتمام محتوى المستوى ← غلاف ترقية ← المستوى التالي ──────── */
+export interface LevelFlow {
+  level: number;
+  maxLevel: number;
+  isLast: boolean;
+  /** يُعرض غلاف الترقية أثناء الانتقال للمستوى الأصعب */
+  levelUp: boolean;
+  /** اكتملت كل المستويات — تظهر شاشة النتيجة النهائية */
+  finished: boolean;
+  /** يُنادى عند إتمام محتوى المستوى الحالي */
+  completeLevel: () => void;
+  /** إعادة اللعبة من المستوى الأول */
+  replay: () => void;
+}
+
+export function useLevelFlow(maxLevel = MAX_LEVEL, holdMs = 1600): LevelFlow {
+  const campaign = useCampaign(maxLevel);
+  const [levelUp, setLevelUp] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    },
+    []
+  );
+
+  const completeLevel = useCallback(() => {
+    if (campaign.isLast) {
+      setFinished(true);
+      return;
+    }
+    sfx('levelUp');
+    setLevelUp(true);
+    timerRef.current = window.setTimeout(() => {
+      setLevelUp(false);
+      campaign.advance();
+    }, holdMs);
+  }, [campaign, holdMs]);
+
+  const replay = useCallback(() => {
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    campaign.reset();
+    setLevelUp(false);
+    setFinished(false);
+  }, [campaign]);
+
+  return {
+    level: campaign.level,
+    maxLevel: campaign.maxLevel,
+    isLast: campaign.isLast,
+    levelUp,
+    finished,
+    completeLevel,
+    replay,
+  };
+}
+
+/** شارة صغيرة تُظهر رقم المستوى الحالي وعدده الكلي */
+export function LevelBadge({ level, maxLevel = MAX_LEVEL }: { level: number; maxLevel?: number }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--brand-soft)] px-2.5 py-1.5 text-xs font-extrabold text-[var(--brand)]">
+      <Star className="h-3 w-3 fill-current" />
+      مستوى {toArabicDigits(level)}/{toArabicDigits(maxLevel)}
+    </span>
+  );
+}
+
+/** غلاف يظهر لحظياً عند إتمام المستوى قبل الانتقال للمستوى الأصعب */
+export function LevelUpOverlay({ level, maxLevel = MAX_LEVEL }: { level: number; maxLevel?: number }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-6 backdrop-blur-sm" role="alert">
+      <div className="card-le animate-pop-in px-8 py-6 text-center">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--amber-soft)] text-[var(--amber)]">
+          <Trophy className="h-7 w-7" />
+        </span>
+        <h3 className="mt-3 text-xl font-extrabold text-[var(--text)]">
+          خلّصت المستوى {toArabicDigits(Math.max(1, level - 1))}!
+        </h3>
+        <p className="mt-1 text-sm font-bold text-[var(--brand)]">
+          المستوى {toArabicDigits(level)} من {toArabicDigits(maxLevel)} — التحدّي بيزيد
+        </p>
+      </div>
+    </div>
+  );
+}
+
 /* ── جلسة اللعبة: نقاط + سلسلة (Combo) + مكافآت + دقة ───────────────────────── */
 export interface GameSession {
   score: number;
@@ -133,6 +248,8 @@ export function GameHud({
   timer,
   timerTotal = 0,
   progress,
+  level,
+  maxLevel = MAX_LEVEL,
 }: {
   session: GameSession;
   lives?: number;
@@ -140,6 +257,8 @@ export function GameHud({
   timer?: number;
   timerTotal?: number;
   progress?: number;
+  level?: number;
+  maxLevel?: number;
 }) {
   const [flashGain, setFlashGain] = useState(false);
   useEffect(() => {
@@ -159,6 +278,7 @@ export function GameHud({
             <Trophy className="h-3.5 w-3.5" />
             {toArabicDigits(session.score)}
           </span>
+          {level != null && <LevelBadge level={level} maxLevel={maxLevel} />}
           {session.streak > 1 && (
             <span key={session.streak} className="animate-combo inline-flex items-center gap-1 rounded-full bg-[var(--amber-soft)] px-2.5 py-1.5 text-xs font-extrabold text-[var(--amber)]">
               <Flame className="h-3.5 w-3.5 fill-current" />
@@ -339,8 +459,8 @@ export function useCountdown(
   cbRef.current = onExpire;
 
   useEffect(() => {
-    setRemaining(seconds);
     if (!active) return;
+    setRemaining(seconds);
     const started = Date.now();
     const interval = window.setInterval(() => {
       const left = seconds - (Date.now() - started) / 1000;
